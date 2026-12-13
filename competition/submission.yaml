@@ -14,31 +14,30 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # 2. How we run it
 run:
-  command: "torchrun --nproc_per_node=4 scripts/training/sft/sft.py ft_inkling/configs/inkling2_mini_sft_v4_nolean_full_64k_4xb200.yaml --report_to=none"
-  config: "ft_inkling/configs/inkling2_mini_sft_v4_nolean_full_64k_4xb200.yaml"
+  command: "torchrun --nproc_per_node=4 scripts/training/sft/sft.py ft_inkling/configs/inkling2_mini_sft_v3_clean_64k_4xb200.yaml --report_to=none"
+  config: "ft_inkling/configs/inkling2_mini_sft_v3_clean_64k_4xb200.yaml"
   gpus: 4
   hardware: "B200"
-  minutes: 135
+  minutes: 75
 
 # 3. What you measured
 result:
-  metric: "Post-cutoff 2026 Olympiad Pass@4 (on-target 69 problems)"
+  metric: "Post-cutoff 2026 Olympiad Pass@4 (all 80 post-cutoff problems)"
   unit: "%"
-  baseline: 69.6
-  value: 75.4
+  baseline: 72.5
+  value: 77.5
   repeats: 4
   seed: 42
-  conditions: "vllm/vllm-openai:inkling-2-mini on NVIDIA B200, NVFP4 (layers 0-19) + MXFP8 (layers 20-23), DSpark-7 lossless speculative decoding, max_tokens=65536, temperature=1.0, top_p=0.95, seeds 101-104 (post-cutoff) and 42,101,102,103 (IMO-Bench), Gemini 3.1 Pro guideline judge"
+  conditions: "vllm/vllm-openai:inkling-2-mini on NVIDIA B200, NVFP4 (layers 0-19) + MXFP8 (layers 20-23), DSpark-7 lossless speculative decoding, max_tokens=65536, temperature=1.0, top_p=0.95, seeds 101-104 (post-cutoff) and full IMO-Bench, Gemini 3.1 Pro guideline judge"
   points:
-    - {label: "Post-cutoff On-Target 69 Pass@4 (%)", baseline: 69.6, value: 75.4}
-    - {label: "Post-cutoff On-Target 69 P(7/7) (%)", baseline: 58.0, value: 62.7}
+    - {label: "Post-cutoff All 80 Pass@4 (%)", baseline: 72.5, value: 77.5}
+    - {label: "Post-cutoff All 80 P(7/7) (%)", baseline: 60.0, value: 63.4}
+    - {label: "Post-cutoff Olympiad 57 Pass@4 (%)", baseline: 66.7, value: 71.9}
     - {label: "Post-cutoff Olympiad 57 P(7/7) (%)", baseline: 54.4, value: 59.6}
-    - {label: "Post-cutoff Tournament of Towns P(7/7) (%)", baseline: 57.5, value: 66.2}
-    - {label: "Post-cutoff USEMO P(7/7) (%)", baseline: 22.9, value: 31.2}
-    - {label: "Post-cutoff Baltic Way P(7/7) (%)", baseline: 68.8, value: 70.0}
-    - {label: "Post-cutoff Putnam Olympiad-Type P(7/7) (%)", baseline: 68.2, value: 72.7}
-    - {label: "Post-cutoff China MO P(7/7) (%)", baseline: 60.0, value: 60.0}
-    - {label: "Stratified ProofBench v2 Best-of-4 (/7)", baseline: 3.85, value: 4.90}
+    - {label: "Full IMO-AnswerBench v2 (n=400) Pass@1 (%)", baseline: 77.25, value: 80.00}
+    - {label: "Full IMO-GradingBench (n=1000, 4-5 seeds) Acc (%)", baseline: 60.46, value: 64.67}
+    - {label: "Full IMO-ProofBench v2 (n=60, seed 101) Mean (/7)", baseline: 4.08, value: 4.07}
+    - {label: "Stratified ProofBench v2 (n=20, 4 seeds) Best-of-4 (/7)", baseline: 3.85, value: 4.90}
     - {label: "Stratified ProofBench v2 Geometry Mean (/7)", baseline: 2.80, value: 3.50}
 
 # 4. Optimization tracks (unused for ft-*)
@@ -52,10 +51,10 @@ optimization:
 # 5. Post-training tracks
 finetune:
   checkpoint: "TODO_PUBLIC_HF_MODEL_REPO"
-  recipe: "ft_inkling/configs/inkling2_mini_sft_v4_nolean_full_64k_4xb200.yaml"
-  command: "torchrun --nproc_per_node=4 scripts/training/sft/sft.py ft_inkling/configs/inkling2_mini_sft_v4_nolean_full_64k_4xb200.yaml --report_to=none"
+  recipe: "ft_inkling/configs/inkling2_mini_sft_v3_clean_64k_4xb200.yaml"
+  command: "torchrun --nproc_per_node=4 scripts/training/sft/sft.py ft_inkling/configs/inkling2_mini_sft_v3_clean_64k_4xb200.yaml --report_to=none"
   dataset: "TODO_PUBLIC_HF_TRAIN_DATASET_REPO"
-  dataset_code: "ft_inkling/review/build_sft_v4.py"
+  dataset_code: "ft_inkling/curation/build_sft_rl_splits.py"
   generated_with:
     - "openrouter: deepseek/deepseek-v4.1-flash-1017"
     - "openrouter: deepseek/deepseek-v4-pro"
@@ -81,11 +80,12 @@ builds_on:
   - "https://github.com/whitecircle/halo"
 writeup: "TODO_PUBLIC_WRITEUP_URL"
 artifacts:
-  - "ft_inkling/figures/fig1_curation_adjudication.png"
-  - "ft_inkling/figures/fig2_linear_probes.png"
+  - "ft_inkling/figures/fig1_linear_probes.png"
+  - "ft_inkling/figures/fig2_curation_adjudication.png"
   - "ft_inkling/figures/fig3_postcutoff_olympiad.png"
   - "ft_inkling/figures/fig4_truncation_vs_precision.png"
   - "ft_inkling/figures/fig5_val_bpb_curves.png"
+  - "ft_inkling/report.pdf"
 agents:
   - {name: "Antigravity", model: "Gemini 4 Neon / Claude Opus 5.5"}
   - {name: "Claude Code", model: "Claude Opus 5.5"}
