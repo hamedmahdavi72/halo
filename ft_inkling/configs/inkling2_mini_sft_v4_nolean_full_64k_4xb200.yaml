@@ -1,0 +1,74 @@
+# Halo Competition SFT v4 — thinkingmachines/Inkling-2-Mini, non-Lean, v3 LoRA setup (attention + routed experts), 2 epochs
+# Data: data/sft_v4/sft_v4_nolean_1925.jsonl (built by scripts/build_sft_v4.py; see data/sft_v4/sft_v4_manifest.csv).
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+# --- Parallelism (4x B200, EP=1 FSDP2 DP=4 + grouped GEMM + 6 custom Inkling-2 Triton kernels) ---
+expert_parallel_size: 1
+expert_tensor_parallel_size: 1
+fsdp_shard_ep1_experts: true
+use_grouped_gemm: true
+merge_expert_lora_on_save: true
+save_sharded_ep: false
+
+# --- LoRA (Attention + all 128 routed MoE experts; list syntax keeps vision tower untouched!) ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules:
+  - q_proj.linear
+  - k_proj.linear
+  - v_proj.linear
+  - relative_position_bias.linear
+  - o_proj.linear
+  - gate_up_proj
+  - down_proj
+
+# --- Dataset (2,966 hard verified traces; 0% overlap w/ clean Val-200 and full 600-item IMO eval suites) ---
+dataset:
+  - /mnt/halo/datasets/sft_v4_nolean.jsonl
+conversation_field: messages
+assistant_message_template: "<|message_model|>"
+train_on_completions_only: true
+train_on_last_assistant_only: true
+test_size: 0.001
+dataset_num_proc: 16
+
+# --- Optimal 64k BFD Sequence Packing ---
+packing: true
+packing_strategy: bfd
+max_length: 65536
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4   # 4 GPUs x 4 accum x 65,536 = ~1.05M tokens / optimizer step!
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+average_tokens_across_devices: true
+
+# --- Optimizer & LR Schedule ---
+optim: adamw_torch_fused
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 7   # same ~9% fraction as v3 (10 of 112)
+weight_decay: 0.01
+max_grad_norm: 1.0
+num_train_epochs: 2.0
+seed: 42
+data_seed: 42
+
+# --- Checkpointing & Logging (~54.4 steps/ep -> ~109 steps over 2 epochs; keeps Ep 0.5, 1.0, 1.5, 2.0) ---
+output_dir: /mnt/halo/checkpoints/inkling2-mini-sft-v4-nolean-full-64k
+save_strategy: steps
+save_steps: 19   # 38 steps per epoch: keeps ep 0.5, 1.0, 1.5, 2.0
+save_total_limit: 5
+eval_strategy: "no"  # Clean Stratified Val-200 runs via StratifiedValAndLiveMonitorCallback (head_logprobs + entropy!)
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 2
+enable_efficiency_metrics: true
