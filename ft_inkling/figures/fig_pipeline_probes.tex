@@ -27,17 +27,17 @@
     stdbox/.style={
         draw=oiGray!65, fill=oiLight, line width=0.65pt,
         rounded corners=3pt, align=center, inner sep=5pt,
-        minimum height=1.15cm, text=black!88
+        minimum height=1.18cm, text=black!88
     },
     novelbox/.style={
         draw=oiBlue, fill=oiBlueFill, line width=1.15pt,
         rounded corners=3pt, align=center, inner sep=5pt,
-        minimum height=1.15cm, text=black!92
+        minimum height=1.18cm, text=black!92
     },
     outbox/.style={
         draw=oiTeal, fill=oiTealFill, line width=0.9pt,
         rounded corners=3pt, align=center, inner sep=5pt,
-        minimum height=1.15cm, text=black!90
+        minimum height=1.18cm, text=black!90
     },
     dropbar/.style={
         draw=oiVerm!85, fill=oiVermFill, dashed, line width=0.75pt,
@@ -48,35 +48,35 @@
     blueflow/.style={->, draw=oiBlue, line width=0.95pt},
     dropflow/.style={->, draw=oiVerm!85, dashed, line width=0.75pt},
     lbl/.style={font=\sffamily\fontsize{6.8}{8}\selectfont, text=oiGray},
-    sec/.style={font=\sffamily\bfseries\fontsize{8.2}{9.5}\selectfont, anchor=west}
+    sec/.style={font=\sffamily\bfseries\fontsize{8.3}{9.5}\selectfont, anchor=west}
 ]
 
 % ============================================================================
-% PANEL A: OVERVIEW — THREE-STAGE FILTERING CASCADE (native width ~16.2cm)
+% PANEL A: OVERVIEW — THREE-STAGE FILTERING CASCADE (native width 16.4cm)
 % ============================================================================
-\node[sec, text=black!85] (secA) at (0, 6.25) {(a) Three-Stage Dirty-Data Filtering Cascade};
+\node[sec, text=black!85] (secA) at (0, 6.65) {(a) Three-Stage Dirty-Data Filtering Cascade};
 
-\node[stdbox, minimum width=2.25cm] (raw) at (1.15, 5.15) {
+\node[stdbox, minimum width=2.28cm] (raw) at (1.14, 5.50) {
     {\fontsize{7.8}{9}\selectfont\bfseries Raw Pool}\\[2pt]
     {\fontsize{6.6}{8}\selectfont\color{oiGray} Public \& synthetic}
 };
 
-\node[stdbox, minimum width=2.85cm, right=0.58cm of raw] (s1) {
+\node[stdbox, minimum width=2.90cm, right=0.78cm of raw] (s1) {
     {\fontsize{7.8}{9}\selectfont\bfseries 1. Rule \& AST}\\[2pt]
     {\fontsize{6.6}{8}\selectfont\color{oiGray} Figures, LaTeX, free vars}
 };
 
-\node[novelbox, minimum width=3.15cm, right=0.58cm of s1] (s2) {
+\node[novelbox, minimum width=3.18cm, right=0.78cm of s1] (s2) {
     {\fontsize{7.8}{9}\selectfont\bfseries\color{oiBlue!90!black} 2. Linear Probe}\\[2pt]
     {\fontsize{6.6}{8}\selectfont\color{oiBlue!75!black} Single-prefill 9B ($L_{24}$)}
 };
 
-\node[stdbox, minimum width=2.75cm, right=0.58cm of s2] (s3) {
+\node[stdbox, minimum width=2.76cm, right=0.78cm of s2] (s3) {
     {\fontsize{7.8}{9}\selectfont\bfseries 3. Fast Rubric}\\[2pt]
     {\fontsize{6.6}{8}\selectfont\color{oiGray} Survivors only}
 };
 
-\node[outbox, minimum width=2.25cm, right=0.58cm of s3] (clean) {
+\node[outbox, minimum width=2.28cm, right=0.78cm of s3] (clean) {
     {\fontsize{7.8}{9}\selectfont\bfseries\color{oiTeal!85!black} Clean Pool}\\[2pt]
     {\fontsize{6.6}{8}\selectfont\color{oiTeal!75!black} SFT \& eval ready}
 };
@@ -88,121 +88,125 @@
 \draw[flow] (s3.east) -- (clean.west);
 
 % Discard sink bar aligned strictly beneath s1..s3
-\coordinate (dropL) at (s1.west |- 0, 3.82);
-\coordinate (dropR) at (s3.east |- 0, 3.82);
-\node[dropbar, minimum width=9.90cm, minimum height=0.52cm] (discard) at ($(dropL)!0.5!(dropR)$) {
+\coordinate (dropL) at (s1.west |- 0, 4.02);
+\coordinate (dropR) at (s3.east |- 0, 4.02);
+\node[dropbar, minimum width=10.40cm, minimum height=0.52cm] (discard) at ($(dropL)!0.5!(dropR)$) {
     {\fontsize{7.1}{8.5}\selectfont\bfseries Early Discard}\quad
     {\fontsize{6.6}{8}\selectfont structural defects, OCR noise, wrong ground truth, flawed proofs}
 };
 
 \draw[dropflow] (s1.south) -- (s1.south |- discard.north)
-    node[midway, left=2pt, font=\sffamily\fontsize{6.3}{7.5}\selectfont, text=oiVerm!90!black] {structural};
+    node[midway, left=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {structural};
 \draw[dropflow] (s2.south) -- (s2.south |- discard.north)
-    node[midway, right=2pt, font=\sffamily\fontsize{6.3}{7.5}\selectfont, text=oiVerm!90!black] {$p < \tau_{95}$};
+    node[midway, right=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {$p < \tau_{95}$};
 \draw[dropflow] (s3.south) -- (s3.south |- discard.north)
-    node[midway, right=2pt, font=\sffamily\fontsize{6.3}{7.5}\selectfont, text=oiVerm!90!black] {semantic};
+    node[midway, right=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {semantic};
 
 % ============================================================================
 % PANEL B: PROGRESSIVE ZOOM — SINGLE-PREFILL LINEAR PROBE MECHANISM
 % ============================================================================
-\coordinate (zoomTopL) at (0.0, 3.05);
-\coordinate (zoomTopR) at (15.58, 3.05);
+\coordinate (zoomTopL) at (0.0, 3.25);
+\coordinate (zoomTopR) at (16.40, 3.25);
 \coordinate (zoomBotL) at (0.0, 0.0);
-\coordinate (zoomBotR) at (15.58, 0.0);
+\coordinate (zoomBotR) at (16.40, 0.0);
 
 % Subtle zoom panel container
 \begin{scope}[on background layer]
     \draw[draw=oiBlue!55, fill=oiBlueFill!28, line width=0.75pt, rounded corners=4pt]
         (zoomTopL) rectangle (zoomBotR);
     % Subtle dashed zoom callout lines from Stage 2 corners to zoom panel
-    \draw[draw=oiBlue!45, dashed, line width=0.65pt] (s2.south west) -- ($(zoomTopL)+(0.35,0)$);
-    \draw[draw=oiBlue!45, dashed, line width=0.65pt] (s2.south east) -- ($(zoomTopR)+(-0.35,0)$);
+    \draw[draw=oiBlue!45, dashed, line width=0.65pt] (s2.south west) -- ($(zoomTopL)+(0.40,0)$);
+    \draw[draw=oiBlue!45, dashed, line width=0.65pt] (s2.south east) -- ($(zoomTopR)+(-0.40,0)$);
 \end{scope}
 
-\node[sec, text=oiBlue!90!black] at (0.28, 2.75) {(b) Zoom-In: Single-Prefill Internal-Representation Linear Probe (Zero Decoding)};
+\node[sec, text=oiBlue!90!black] at (0.32, 2.93) {(b) Zoom-In: Single-Prefill Internal-Representation Linear Probe (Zero Decoding)};
 
-% --- Block 1: Tokenized input strip ---
-\node[lbl, font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (1.55, 2.15) {Prompt + Candidate};
-\foreach \i/\t in {0/$t_1$, 1/$t_2$, 2/$\cdots$, 3/$t_{T-1}$} {
-    \draw[draw=oiBorder, fill=white, rounded corners=1.5pt, line width=0.55pt]
-        (0.28 + \i*0.54, 1.38) rectangle (0.78 + \i*0.54, 1.86);
-    \node[font=\fontsize{5.9}{7}\selectfont, text=oiGray] at (0.53 + \i*0.54, 1.62) {\t};
-}
+% --- Block 1: Tokenized input strip (x = 0.32 .. 2.89) ---
+\node[lbl, font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (1.60, 2.28) {Prompt + Candidate};
+\draw[draw=oiBorder, fill=white, rounded corners=1.5pt, line width=0.55pt] (0.32, 1.38) rectangle (0.78, 1.88);
+\node[font=\fontsize{5.9}{7}\selectfont, text=oiGray] at (0.55, 1.63) {$t_1$};
+\draw[draw=oiBorder, fill=white, rounded corners=1.5pt, line width=0.55pt] (0.83, 1.38) rectangle (1.29, 1.88);
+\node[font=\fontsize{5.9}{7}\selectfont, text=oiGray] at (1.06, 1.63) {$t_2$};
+\draw[draw=oiBorder, fill=white, rounded corners=1.5pt, line width=0.55pt] (1.34, 1.38) rectangle (1.74, 1.88);
+\node[font=\fontsize{5.9}{7}\selectfont, text=oiGray] at (1.54, 1.63) {$\cdots$};
+\draw[draw=oiBorder, fill=white, rounded corners=1.5pt, line width=0.55pt] (1.79, 1.38) rectangle (2.38, 1.88);
+\node[font=\fontsize{5.6}{7}\selectfont, text=oiGray] at (2.085, 1.63) {$t_{T-1}$};
 % Highlighted final token t_T
 \draw[draw=oiBlue, fill=oiBlueFill, rounded corners=1.5pt, line width=0.95pt]
-    (2.44, 1.38) rectangle (2.94, 1.86);
-\node[font=\fontsize{6.6}{7}\selectfont\bfseries, text=oiBlue!90!black] at (2.69, 1.62) {$t_T$};
-\node[lbl, align=center] at (1.60, 0.95) {Formatted once\\[-1pt]no generation};
+    (2.43, 1.38) rectangle (2.89, 1.88);
+\node[font=\fontsize{6.6}{7}\selectfont\bfseries, text=oiBlue!90!black] at (2.66, 1.63) {$t_T$};
+\node[lbl, align=center] at (1.60, 0.90) {Formatted once\\[-1pt]no generation};
 
-% Arrow 1 -> 2
-\draw[flow] (3.04, 1.62) -- (3.44, 1.62);
+% Arrow 1 -> 2 (clean 0.52cm gap)
+\draw[flow] (2.97, 1.63) -- (3.48, 1.63);
 
-% --- Block 2: 32-Layer 9B Backbone Stack ---
+% --- Block 2: 32-Layer 9B Backbone Stack (x = 3.55 .. 6.65) ---
 \draw[draw=oiGray!55, fill=white, rounded corners=3pt, line width=0.65pt]
-    (3.52, 0.50) rectangle (6.68, 2.44);
-\node[font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (5.10, 2.26) {Frozen 9B Backbone};
+    (3.55, 0.46) rectangle (6.65, 2.58);
+\node[font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (5.10, 2.36) {Frozen 9B Backbone};
 
 % Layer strips (bottom to top: L08, L16, L24 highlighted, L32)
-\draw[draw=oiBorder, fill=oiLight, rounded corners=1.5pt, line width=0.5pt] (3.70, 0.66) rectangle (6.50, 0.94);
-\node[font=\sffamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 0.80) {Layer 8 (25\% depth)};
+\draw[draw=oiBorder, fill=oiLight, rounded corners=1.5pt, line width=0.5pt] (3.75, 0.64) rectangle (6.45, 0.93);
+\node[font=\sffamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 0.785) {Layer 8 (25\% depth)};
 
-\draw[draw=oiBorder, fill=oiLight, rounded corners=1.5pt, line width=0.5pt] (3.70, 1.02) rectangle (6.50, 1.30);
-\node[font=\sffamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 1.16) {Layer 16 (50\% depth)};
+\draw[draw=oiBorder, fill=oiLight, rounded corners=1.5pt, line width=0.5pt] (3.75, 1.02) rectangle (6.45, 1.31);
+\node[font=\sffamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 1.165) {Layer 16 (50\% depth)};
 
-\draw[draw=oiBlue, fill=oiBlueFill, rounded corners=1.5pt, line width=1.0pt] (3.70, 1.38) rectangle (6.50, 1.68);
-\node[font=\sffamily\bfseries\fontsize{6.1}{7}\selectfont, text=oiBlue!90!black] at (4.98, 1.53) {Layer 24 (75\%, Attn)};
-\fill[oiBlue] (6.32, 1.53) circle (2.0pt);
+\draw[draw=oiBlue, fill=oiBlueFill, rounded corners=1.5pt, line width=1.0pt] (3.75, 1.40) rectangle (6.45, 1.71);
+\node[font=\sffamily\bfseries\fontsize{6.3}{7}\selectfont, text=oiBlue!90!black] at (4.94, 1.555) {Layer 24 (75\%)};
+\fill[oiBlue] (6.26, 1.555) circle (2.0pt);
 
-\draw[draw=oiBorder, fill=oiLight, rounded corners=1.5pt, line width=0.5pt] (3.70, 1.76) rectangle (6.50, 2.04);
-\node[font=\sffamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 1.90) {Layer 32 (100\% depth)};
+\draw[draw=oiBorder, fill=oiLight, rounded corners=1.5pt, line width=0.5pt] (3.75, 1.80) rectangle (6.45, 2.09);
+\node[font=\sffamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 1.945) {Layer 32 (100\% depth)};
 
-% Arrow 2 -> 3 (tapping L24 final token)
-\draw[blueflow] (6.52, 1.53) -- (7.38, 1.53)
-    node[midway, above=2pt, font=\sffamily\bfseries\fontsize{6.2}{7}\selectfont, text=oiBlue] {tap $t_T$};
+% Arrow 2 -> 3 (tapping L24 final token; wide 1.18cm open corridor from 6.65 to 7.88)
+\draw[draw=oiBlue, line width=0.95pt] (6.32, 1.555) -- (6.65, 1.555);
+\draw[blueflow] (6.65, 1.555) -- (7.86, 1.555)
+    node[midway, above=3pt, font=\sffamily\bfseries\fontsize{6.4}{7.5}\selectfont, text=oiBlue] {tap $t_T$};
 
-% --- Block 3: Hidden state vector h_24 ---
-\node[font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=oiBlue!90!black] at (7.75, 2.22) {$h_{24} \in \mathbb{R}^{4096}$};
+% --- Block 3: Hidden state vector h_24 (centered at x = 8.20) ---
+\node[font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=oiBlue!90!black] at (8.20, 2.36) {$h_{24} \in \mathbb{R}^{4096}$};
 % Vertical vector cells graphic
 \foreach \j/\op in {0/25, 1/60, 2/35, 3/80, 4/45, 5/70, 6/30} {
     \draw[draw=oiBlue!75, fill=oiBlue!\op, line width=0.45pt]
-        (7.52, 0.84 + \j*0.17) rectangle (7.98, 1.01 + \j*0.17);
+        (7.96, 0.88 + \j*0.17) rectangle (8.44, 1.05 + \j*0.17);
 }
-\node[lbl, align=center] at (7.75, 0.56) {Last-token\\[-1pt]state};
+\node[lbl, align=center] at (8.20, 0.56) {Last-token\\[-1pt]state};
 
-% Arrow 3 -> 4
-\draw[blueflow] (8.10, 1.59) -- (8.65, 1.59);
+% Arrow 3 -> 4 (clean 0.62cm gap)
+\draw[blueflow] (8.55, 1.555) -- (9.16, 1.555);
 
-% --- Block 4: Linear Probe & Platt Calibration ---
-\node[novelbox, minimum width=2.55cm, minimum height=1.55cm] (probe) at (10.00, 1.52) {
+% --- Block 4: Linear Probe & Platt Calibration (x = 9.22 .. 11.88) ---
+\node[novelbox, minimum width=2.65cm, minimum height=1.62cm] (probe) at (10.55, 1.555) {
     {\fontsize{7.4}{8.5}\selectfont\bfseries\color{oiBlue!90!black} Linear Probe}\\[3pt]
     {\fontsize{7.2}{8.5}\selectfont $s = w^\top h_{24} + b$}\\[3pt]
     {\fontsize{6.5}{7.8}\selectfont\color{oiGray} $p = \sigma(a s + c)$}\\[1pt]
     {\fontsize{6.1}{7.2}\selectfont\color{oiGray} L2 logistic + OOF Platt}
 };
 
-% Arrow 4 -> 5
-\draw[blueflow] (probe.east) -- (11.82, 1.52);
+% Arrow 4 -> 5 (clean 0.58cm gap)
+\draw[blueflow] (probe.east) -- (12.48, 1.555);
 
-% --- Block 5: Conformal High-Recall Calibration Gate (mini density curve!) ---
+% --- Block 5: Conformal High-Recall Calibration Gate (x = 12.55 .. 16.05) ---
 \draw[draw=oiGray!55, fill=white, rounded corners=3pt, line width=0.65pt]
-    (11.90, 0.50) rectangle (15.32, 2.44);
-\node[font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (13.61, 2.26) {Conformal Gate ($\tau_{95}$)};
+    (12.55, 0.46) rectangle (16.05, 2.58);
+\node[font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (14.30, 2.36) {Conformal Gate ($\tau_{95}$)};
 
 % Axes for mini score distribution
-\draw[draw=oiGray!70, line width=0.55pt] (12.15, 0.88) -- (15.08, 0.88);
-% Dirty distribution (vermillion bell on left)
+\draw[draw=oiGray!70, line width=0.55pt] (12.82, 0.90) -- (15.78, 0.90);
+% Dirty distribution (terracotta bell on left)
 \draw[draw=oiVerm!90, fill=oiVerm!20, line width=0.75pt, smooth]
-    plot coordinates {(12.22,0.88) (12.45,1.05) (12.70,1.48) (12.95,1.62) (13.20,1.34) (13.48,0.99) (13.75,0.88)};
-% Valid distribution (teal bell on right)
+    plot coordinates {(12.88,0.90) (13.10,1.07) (13.34,1.50) (13.58,1.64) (13.84,1.36) (14.12,1.01) (14.40,0.90)};
+% Valid distribution (emerald bell on right)
 \draw[draw=oiTeal!90, fill=oiTeal!20, line width=0.75pt, smooth]
-    plot coordinates {(13.25,0.88) (13.55,0.99) (13.90,1.40) (14.25,1.72) (14.55,1.52) (14.82,1.08) (15.02,0.88)};
+    plot coordinates {(13.90,0.90) (14.20,1.01) (14.56,1.42) (14.92,1.74) (15.22,1.54) (15.50,1.10) (15.72,0.90)};
 % Conformal threshold vertical line
-\draw[draw=oiBlue, dashed, line width=0.95pt] (13.48, 0.82) -- (13.48, 1.92);
-\node[font=\sffamily\bfseries\fontsize{6.5}{7.5}\selectfont, text=oiBlue] at (13.48, 0.66) {$\tau_{95}$};
+\draw[draw=oiBlue, dashed, line width=0.95pt] (14.12, 0.84) -- (14.12, 1.94);
+\node[font=\sffamily\bfseries\fontsize{6.6}{7.5}\selectfont, text=oiBlue] at (14.12, 0.66) {$\tau_{95}$};
 
-% Mini labels for Drop / Keep regions
-\node[font=\sffamily\bfseries\fontsize{6.1}{7}\selectfont, text=oiVerm!90!black] at (12.78, 1.84) {Drop};
-\node[font=\sffamily\bfseries\fontsize{6.1}{7}\selectfont, text=oiTeal!85!black] at (14.32, 1.90) {Keep / Route};
+% Mini labels for Drop / Keep regions (clean margins from borders)
+\node[font=\sffamily\bfseries\fontsize{6.2}{7}\selectfont, text=oiVerm!90!black] at (13.45, 1.88) {Drop};
+\node[font=\sffamily\bfseries\fontsize{6.2}{7}\selectfont, text=oiTeal!85!black] at (15.05, 1.94) {Keep / Route};
 
 \end{tikzpicture}
 \end{document}
