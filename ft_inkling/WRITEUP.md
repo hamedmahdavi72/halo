@@ -24,7 +24,7 @@ To keep the narrative readable, we assign every model variant a fixed conceptual
 
 - **Base Model:** unmodified `thinkingmachines/Inkling-2-Mini`, a sparse mixture-of-experts looped transformer released in November 2026 with a September 2026 knowledge cutoff.
 - **Full-Adapter Epoch-1 Model:** our winning submission, trained with supervised fine-tuning (SFT) in Halo for one epoch using low-rank adapters on both attention projections and all routed experts, merged cleanly on save.
-- **Two-Epoch Re-Adjudicated Variant:** a controlled ablation trained for two epochs on a smaller informal-math (non-Lean) subset after an additional two-pass mathematical adjudication audit.
+- **Two-Epoch Re-Adjudicated Variant:** a controlled ablation trained for two epochs on a smaller informal-math subset after an additional two-pass mathematical adjudication audit.
 - **Attention-Only Variant:** an ablation applying adapters only to attention layers while leaving routed experts frozen.
 
 | Component | Fixed Setting |
@@ -73,9 +73,9 @@ Baseline diagnostics showed Euclidean geometry as the weakest proof category. We
 
 ### 3.3 Two-Pass Mathematical Adjudication
 
-To understand what subtle errors survive automated verification, we audited all 2,079 non-Lean traces from the training pool in two passes: a batched screening pass followed by single-trace independent mathematical verification on every flagged item. Single-trace adjudication confirmed 242 genuine defects while rescuing 90 false positives from over-strict screening. Nearly 60% of confirmed defects were broken or incomplete problem statements rather than teacher mistakes; grading traces were already 99% clean. Dropping broken statements and resampling 93 valid problems produced the 1,925-trace subset used for our two-epoch ablation.
+To understand what subtle errors survive automated verification, we audited all 2,079 informal-math traces from the training pool in two passes: a batched screening pass followed by single-trace independent mathematical verification on every flagged item. Single-trace adjudication confirmed 242 genuine defects while rescuing 90 false positives from over-strict screening. Nearly 60% of confirmed defects were broken or incomplete problem statements rather than teacher mistakes; grading traces were already 99% clean. Dropping broken statements and resampling 93 valid problems produced the 1,925-trace subset used for our two-epoch ablation.
 
-![Two-pass mathematical adjudication of the non-Lean training pool](figures/fig2_curation_adjudication.png)
+![Two-pass mathematical adjudication of the informal-math training pool](figures/fig2_curation_adjudication.png)
 
 ---
 
@@ -117,7 +117,7 @@ Held-out validation bits-per-byte (BPB) declined smoothly across all three infor
 
 ## 5. Diagnostics, Limitations, and Competition Disclosures
 
-**Scientific limitations.** The dominant ceiling on Olympiad proof writing remains reasoning-budget exhaustion at 64k tokens: because finished proofs already score above 95% precision, further gains will likely require explicit length-control or budget-aware reasoning rather than additional supervised trace volume. Likewise, our ablations confirm that over-training on curated SFT traces can trade away exploratory proof diversity even while short-answer accuracy continues to climb. We also explored formal Lean 4 training and offline Clipped Importance Sampling Policy Optimization (CISPO) reinforcement learning during development; neither improved informal Olympiad proof writing or grading over clean one-epoch SFT, so we excluded both from the submitted model.
+**Scientific limitations.** The dominant ceiling on Olympiad proof writing remains reasoning-budget exhaustion at 64k tokens: because finished proofs already score above 95% precision, further gains will likely require explicit length-control or budget-aware reasoning rather than additional supervised trace volume. Likewise, our ablations confirm that over-training on curated SFT traces can trade away exploratory proof diversity even while short-answer accuracy continues to climb.
 
 **Engineering constraints.** The official Inkling vLLM serving stack requires 4-bit NVFP4 and 8-bit MXFP8 expert weights and rejects unquantized BF16 experts. Requantizing merged BF16 expert weights after training introduces quantization error that attenuates part of the expert adapter update. We tested a calibrated-rounding requantization pass designed to preserve the adapter's linear action, but early stratified evaluations underperformed standard NVFP4 conversion, so we retained standard NVFP4 serving across all reported comparisons.
 
