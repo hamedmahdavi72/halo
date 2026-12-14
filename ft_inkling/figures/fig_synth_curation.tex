@@ -97,8 +97,8 @@
 };
 
 \node[novelbox, text width=5.35cm, minimum height=1.10cm, right=0.65cm of sa1] (sa2) {
-    {\fontsize{7.6}{8.8}\selectfont\bfseries\color{oiBlue!90!black} 2-Stage Derivation-Rigor Audit (947 traces)}\\[2pt]
-    {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!80!black} 2$\times$ rigor check $\to$ ref solution + 4$\times$ verify}
+    {\fontsize{7.5}{8.6}\selectfont\bfseries\color{oiBlue!90!black} 2-Stage Derivation-Rigor Audit + Resample}\\[2pt]
+    {\fontsize{6.4}{7.5}\selectfont\color{oiBlue!80!black} 947 pre-resample audited (2$\times$ $\to$ ref + 4$\times$ verify)}
 };
 
 \node[outbox, text width=2.35cm, minimum height=1.10cm, right=0.50cm of sa2] (sa3) {
@@ -149,9 +149,9 @@
 % ============================================================================
 % BOTTOM OUTPUT BAR: DECONTAMINATION + FINAL BALANCED CORPUS
 % ============================================================================
-\node[outbox, text width=17.4cm, minimum height=1.02cm, below=0.55cm of panelB] (final) {
-    {\fontsize{8.0}{9.4}\selectfont\bfseries\color{oiTeal!90!black} n-gram + Dense Embedding Decontamination (0\% IMO-Bench / Val Overlap) $\;\longrightarrow\;$ 2,079 Curated Informal-Math Traces}\\[3pt]
-    {\fontsize{6.9}{8.2}\selectfont\color{oiGray} Combined with 417 RefGrader Proof-Grading traces (next figure): 646 Algebra $\cdot$ 570 Combinatorics $\cdot$ 492 Number Theory $\cdot$ 371 Geometry $\;\to\;$ 54-Step Halo SFT}
+\node[outbox, text width=17.4cm, minimum height=1.08cm, below=0.55cm of panelB] (final) {
+    {\fontsize{7.9}{9.2}\selectfont\bfseries\color{oiTeal!90!black} n-gram + Dense Embedding Decontamination (0\% IMO-Bench / Val Overlap) $\;\longrightarrow\;$ 2,079 Curated Informal-Math Traces}\\[3pt]
+    {\fontsize{6.8}{8.0}\selectfont\color{oiGray} Includes 417 RefGrader traces (next figure): 646 Algebra $\cdot$ 570 Combinatorics $\cdot$ 492 Number Theory $\cdot$ 371 Geometry (+ 887 auxiliary formal traces = 2,966 total)}
 };
 
 \draw[tealflow] (panelB.south) -- (final.north);
