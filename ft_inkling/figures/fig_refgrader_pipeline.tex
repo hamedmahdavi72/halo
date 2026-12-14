@@ -1,0 +1,146 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+
+% Unified NeurIPS warm editorial palette
+\definecolor{oiBlue}{HTML}{B84A27}
+\definecolor{oiTeal}{HTML}{3D6E52}
+\definecolor{oiAmber}{HTML}{C98A2E}
+\definecolor{oiVerm}{HTML}{9E3333}
+\definecolor{oiGray}{HTML}{4A433D}
+\definecolor{oiLight}{HTML}{FAF7F3}
+\definecolor{oiBorder}{HTML}{D5CEC5}
+\definecolor{oiBlueFill}{HTML}{FDF4EE}
+\definecolor{oiTealFill}{HTML}{F2F7F4}
+\definecolor{oiAmberFill}{HTML}{FCF6EB}
+\definecolor{oiVermFill}{HTML}{FDF2F2}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\rmfamily,
+    >=Stealth,
+    line cap=round,
+    line join=round,
+    stdbox/.style={
+        draw=oiGray!65, fill=oiLight, line width=0.65pt,
+        rounded corners=3pt, align=center, inner sep=5.5pt,
+        text=black!88
+    },
+    novelbox/.style={
+        draw=oiBlue, fill=oiBlueFill, line width=1.05pt,
+        rounded corners=3pt, align=center, inner sep=5.5pt,
+        text=black!92
+    },
+    amberbox/.style={
+        draw=oiAmber!90!black, fill=oiAmberFill, line width=0.85pt,
+        rounded corners=3pt, align=center, inner sep=5.5pt,
+        text=black!90
+    },
+    alertbox/.style={
+        draw=oiVerm!85, fill=oiVermFill, line width=0.85pt,
+        rounded corners=3pt, align=center, inner sep=5.5pt,
+        text=oiVerm!95!black
+    },
+    outbox/.style={
+        draw=oiTeal, fill=oiTealFill, line width=1.0pt,
+        rounded corners=3pt, align=center, inner sep=6pt,
+        text=black!92
+    },
+    flow/.style={->, draw=oiGray!85, line width=0.85pt},
+    blueflow/.style={->, draw=oiBlue, line width=0.95pt},
+    tealflow/.style={->, draw=oiTeal, line width=0.95pt},
+    sec/.style={font=\rmfamily\bfseries\fontsize{8.6}{10}\selectfont, anchor=west}
+]
+
+% --- Column 1: Disjoint Pool + Rubrics ---
+\node[stdbox, text width=2.95cm, minimum height=1.80cm] (pool) {
+    {\fontsize{7.8}{9}\selectfont\bfseries 750 Disjoint Proofs}\\[4pt]
+    {\fontsize{6.6}{7.8}\selectfont\color{oiGray} 4 balanced domains}\\
+    {\fontsize{6.6}{7.8}\selectfont\color{oiGray} 0\% SFT-Proof \&}\\
+    {\fontsize{6.6}{7.8}\selectfont\color{oiGray} GradingBench overlap}
+};
+
+\node[amberbox, text width=2.95cm, minimum height=1.35cm, below=0.55cm of pool] (rubric) {
+    {\fontsize{7.7}{8.8}\selectfont\bfseries\color{oiAmber!75!black} 7-Pt IMO Rubrics}\\[3pt]
+    {\fontsize{6.6}{7.8}\selectfont\color{oiGray} Per-problem milestone}\\
+    {\fontsize{6.6}{7.8}\selectfont\color{oiGray} point allocation}
+};
+
+\draw[flow] (pool.south) -- (rubric.north);
+
+% --- Column 2: 4 Candidate Tiers spanning 0..7 ---
+\node[stdbox, fill=white, text width=4.75cm, right=0.85cm of pool.north east, anchor=north west, yshift=-0.15cm] (c1) {
+    {\fontsize{7.0}{8.2}\selectfont\bfseries Tier 1: Qwen3.5-9B}\\
+    {\fontsize{6.4}{7.5}\selectfont\color{oiGray} fluent wrong and partial proofs}
+};
+\node[stdbox, fill=white, text width=4.75cm, below=0.22cm of c1] (c2) {
+    {\fontsize{7.0}{8.2}\selectfont\bfseries Tier 2: Qwen4-35B}\\
+    {\fontsize{6.4}{7.5}\selectfont\color{oiGray} realistic partial and almost proofs}
+};
+\node[stdbox, fill=white, text width=4.75cm, below=0.22cm of c2] (c3) {
+    {\fontsize{7.0}{8.2}\selectfont\bfseries Tier 3: Inkling-2-Small}\\
+    {\fontsize{6.4}{7.5}\selectfont\color{oiGray} strong near-complete and 7/7 proofs}
+};
+\node[alertbox, text width=4.75cm, below=0.22cm of c3] (c4) {
+    {\fontsize{7.0}{8.2}\selectfont\bfseries Subtle-Flaw Mutations + Recycled $<$7/7}\\[2pt]
+    {\fontsize{6.2}{7.3}\selectfont circular step, sign flip, missing case, bad lemma}
+};
+
+\node[font=\rmfamily\bfseries\fontsize{7.6}{8.8}\selectfont, text=black!85, above=0.16cm of c1] (cTitle) {Candidate Proofs Spanning 0--7};
+
+\begin{scope}[on background layer]
+    \node[draw=oiBorder, fill=oiLight!60, line width=0.7pt, rounded corners=4pt,
+          fit=(cTitle)(c1)(c2)(c3)(c4), inner sep=8pt] (candBox) {};
+\end{scope}
+
+% --- Column 3: Decorrelated Multi-Judge Consensus ---
+\node[stdbox, fill=white, text width=4.45cm, right=1.05cm of c1.north east, anchor=north west, yshift=-0.05cm] (j1) {
+    {\fontsize{7.1}{8.2}\selectfont\bfseries Judge 1 (Closed): Gemini 3 Flash}\\[2pt]
+    {\fontsize{6.3}{7.4}\selectfont\color{oiGray} Independent score $J_1$ (filter only)}
+};
+
+\node[novelbox, text width=4.45cm, below=0.26cm of j1] (j2) {
+    {\fontsize{7.1}{8.2}\selectfont\bfseries\color{oiBlue!90!black} Judge 2 (Open): DeepSeek-V4.1-Flash}\\[2pt]
+    {\fontsize{6.3}{7.4}\selectfont\color{oiBlue!80!black} Score $J_2$ + 5-step error-propagation}\\
+    {\fontsize{6.3}{7.4}\selectfont\color{oiBlue!80!black} trace (distilled to SFT)}
+};
+
+\node[amberbox, text width=4.45cm, below=0.26cm of j2] (j3) {
+    {\fontsize{7.0}{8.2}\selectfont\bfseries\color{oiAmber!75!black} Tie-Breaker: Inkling-2-Small}\\[2pt]
+    {\fontsize{6.2}{7.3}\selectfont\color{oiGray} Triggered if $|J_1 - J_2| \ge 2$; keep $|J_1 - J_2| \le 1$}
+};
+
+\node[font=\rmfamily\bfseries\fontsize{7.6}{8.8}\selectfont, text=oiBlue!90!black, above=0.16cm of j1] (jTitle) {Decorrelated Multi-Judge};
+
+\begin{scope}[on background layer]
+    \node[draw=oiBlue!65, fill=oiBlueFill!45, line width=0.8pt, rounded corners=4pt,
+          fit=(jTitle)(j1)(j2)(j3), inner sep=8pt] (judgeBox) {};
+\end{scope}
+
+% --- Column 4: Balanced Grading SFT Output ---
+\node[outbox, text width=2.95cm, minimum height=3.85cm, right=0.85cm of judgeBox] (out) {
+    {\fontsize{7.8}{9.2}\selectfont\bfseries\color{oiTeal!90!black} 417 Balanced}\\
+    {\fontsize{7.8}{9.2}\selectfont\bfseries\color{oiTeal!90!black} Grading Traces}\\[7pt]
+    {\fontsize{6.6}{7.8}\selectfont\color{oiGray} Strict problem-ID}\\
+    {\fontsize{6.6}{7.8}\selectfont\color{oiGray} split (zero leakage)}\\[6pt]
+    {\fontsize{6.6}{7.8}\selectfont\color{oiTeal!85!black}\bfseries 4-Tier Coverage}\\
+    {\fontsize{6.4}{7.6}\selectfont\color{oiGray} 0 / 1--3 / 4--6 / 7}\\[6pt]
+    {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!85!black}\bfseries Open-Weight}\\
+    {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!85!black}\bfseries CoT Only}
+};
+
+% Clean arrows between columns
+\draw[flow] (pool.east) -- (pool.east -| candBox.west);
+\draw[flow] (rubric.east) -- (rubric.east -| candBox.west);
+\draw[blueflow] (candBox.east) -- (judgeBox.west);
+\draw[tealflow] (judgeBox.east) -- (out.west);
+
+% Top title aligned directly to left edge of Column 1 (zero left margin waste)
+\node[sec, text=black!85, anchor=south west] at ($(pool.west |- candBox.north)+(0, 0.30cm)$) {RefGrader-Style Multi-Tier Proof-Grading Synthesis (Zero Closed-Model CoT Distilled)};
+
+\end{tikzpicture}
+\end{document}

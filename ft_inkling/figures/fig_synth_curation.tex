@@ -1,0 +1,156 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+
+% Unified NeurIPS warm editorial palette
+\definecolor{oiBlue}{HTML}{B84A27}
+\definecolor{oiTeal}{HTML}{3D6E52}
+\definecolor{oiAmber}{HTML}{C98A2E}
+\definecolor{oiGray}{HTML}{4A433D}
+\definecolor{oiLight}{HTML}{FAF7F3}
+\definecolor{oiBorder}{HTML}{D5CEC5}
+\definecolor{oiBlueFill}{HTML}{FDF4EE}
+\definecolor{oiTealFill}{HTML}{F2F7F4}
+\definecolor{oiAmberFill}{HTML}{FCF6EB}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\rmfamily,
+    >=Stealth,
+    line cap=round,
+    line join=round,
+    stdbox/.style={
+        draw=oiGray!65, fill=oiLight, line width=0.65pt,
+        rounded corners=3pt, align=center, inner sep=6pt,
+        minimum height=1.18cm, text=black!88
+    },
+    novelbox/.style={
+        draw=oiBlue, fill=oiBlueFill, line width=1.05pt,
+        rounded corners=3pt, align=center, inner sep=6pt,
+        minimum height=1.18cm, text=black!92
+    },
+    amberbox/.style={
+        draw=oiAmber!90!black, fill=oiAmberFill, line width=0.85pt,
+        rounded corners=3pt, align=center, inner sep=6pt,
+        minimum height=1.18cm, text=black!90
+    },
+    outbox/.style={
+        draw=oiTeal, fill=oiTealFill, line width=1.0pt,
+        rounded corners=3pt, align=center, inner sep=6pt,
+        text=black!92
+    },
+    flow/.style={->, draw=oiGray!85, line width=0.85pt},
+    blueflow/.style={->, draw=oiBlue, line width=0.95pt},
+    tealflow/.style={->, draw=oiTeal, line width=0.95pt},
+    sec/.style={font=\rmfamily\bfseries\fontsize{8.6}{10}\selectfont, anchor=west}
+]
+
+% ============================================================================
+% PANEL A: SHARED UPSTREAM SELECTION (relative positioning = zero overlap)
+% ============================================================================
+\node[stdbox, text width=3.45cm] (raw) {
+    {\fontsize{8.0}{9.2}\selectfont\bfseries 49,042 Raw Problems}\\[3pt]
+    {\fontsize{6.8}{8}\selectfont\color{oiGray} 7 public math corpora}
+};
+
+\node[stdbox, text width=3.65cm, right=0.72cm of raw] (filt) {
+    {\fontsize{8.0}{9.2}\selectfont\bfseries 3-Stage Filter Cascade}\\[3pt]
+    {\fontsize{6.8}{8}\selectfont\color{oiGray} 33,401 clean ($\approx$98\% audit)}
+};
+
+\node[amberbox, text width=3.95cm, right=0.65cm of filt] (sieve) {
+    {\fontsize{8.0}{9.2}\selectfont\bfseries\color{oiAmber!75!black} Base Difficulty Sieve}\\[3pt]
+    {\fontsize{6.8}{8}\selectfont\color{oiGray} Drop items solved blind}
+};
+
+\node[novelbox, text width=3.85cm, right=0.72cm of sieve] (clust) {
+    {\fontsize{8.0}{9.2}\selectfont\bfseries\color{oiBlue!90!black} Proof-Idea Clustering}\\[3pt]
+    {\fontsize{6.8}{8}\selectfont\color{oiBlue!75!black} Tag moves; keep hardest}
+};
+
+\node[sec, text=black!85, above=0.28cm of raw.north west, anchor=south west] {A. Shared Filtering, Base-Model Difficulty Sieve, and Proof-Idea Selection};
+
+\draw[flow] (raw.east) -- (filt.west);
+\draw[flow] (filt.east) -- (sieve.west);
+\draw[blueflow] (sieve.east) -- (clust.west);
+
+% ============================================================================
+% PANEL B: HIERARCHICAL MULTI-TEACHER SYNTHESIS & VERIFICATION
+% ============================================================================
+% Row 1: Short-Answer
+\node[align=left, text width=2.55cm, below=1.45cm of raw.south west, anchor=north west] (saLbl) {
+    {\fontsize{7.8}{9}\selectfont\bfseries\color{oiBlue!90!black} Short-Answer}\\[2pt]
+    {\fontsize{6.5}{7.8}\selectfont\color{oiGray} + 134 CombiGraphViz}
+};
+
+\node[stdbox, fill=white, text width=5.15cm, minimum height=1.10cm, right=0.55cm of saLbl] (sa1) {
+    {\fontsize{7.6}{8.8}\selectfont\bfseries Cost-Aware Teacher Escalation}\\[2pt]
+    {\fontsize{6.5}{7.6}\selectfont\color{oiGray} V4.1-Flash / Inkling-Small $\to$ Beam / V4-Pro / Kimi}
+};
+
+\node[novelbox, text width=5.35cm, minimum height=1.10cm, right=0.65cm of sa1] (sa2) {
+    {\fontsize{7.6}{8.8}\selectfont\bfseries\color{oiBlue!90!black} 2-Stage Derivation-Rigor Audit (947 traces)}\\[2pt]
+    {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!80!black} 2$\times$ binary check $\to$ blind ref + 4$\times$ verify}
+};
+
+\node[outbox, text width=2.05cm, minimum height=1.10cm, right=0.65cm of sa2] (sa3) {
+    {\fontsize{7.5}{8.6}\selectfont\bfseries\color{oiTeal!90!black} 999 SA}\\[2pt]
+    {\fontsize{6.4}{7.5}\selectfont\color{oiTeal!80!black} Verified}
+};
+
+\draw[flow] (saLbl.east) -- (sa1.west);
+\draw[blueflow] (sa1.east) -- (sa2.west);
+\draw[tealflow] (sa2.east) -- (sa3.west);
+
+% Row 2: Olympiad Proofs
+\node[align=left, text width=2.55cm, below=0.55cm of saLbl.south west, anchor=north west] (prLbl) {
+    {\fontsize{7.8}{9}\selectfont\bfseries\color{oiBlue!90!black} Olympiad Proofs}\\[2pt]
+    {\fontsize{6.5}{7.8}\selectfont\color{oiGray} + Geometry Focus}
+};
+
+\node[stdbox, fill=white, text width=5.15cm, minimum height=1.10cm] (pr1) at (sa1 |- prLbl) {
+    {\fontsize{7.6}{8.8}\selectfont\bfseries 7-Pt Rubric + Teacher Escalation}\\[2pt]
+    {\fontsize{6.5}{7.6}\selectfont\color{oiGray} V4.1-Flash / Inkling-Small $\to$ V4-Pro / Kimi-K3.1-Pro}
+};
+
+\node[novelbox, text width=5.35cm, minimum height=1.10cm] (pr2) at (sa2 |- prLbl) {
+    {\fontsize{7.6}{8.8}\selectfont\bfseries\color{oiBlue!90!black} Multi-Pass Rubric Verification}\\[2pt]
+    {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!80!black} Independent 2nd-opinion; unanimous 4/4 on Geometry}
+};
+
+\node[outbox, text width=2.05cm, minimum height=1.10cm] (pr3) at (sa3 |- prLbl) {
+    {\fontsize{7.5}{8.6}\selectfont\bfseries\color{oiTeal!90!black} 663 Proofs}\\[2pt]
+    {\fontsize{6.4}{7.5}\selectfont\color{oiTeal!80!black} 7/7 Verified}
+};
+
+\draw[flow] (prLbl.east) -- (pr1.west);
+\draw[blueflow] (pr1.east) -- (pr2.west);
+\draw[tealflow] (pr2.east) -- (pr3.west);
+
+% Fit Panel B container around its exact children
+\begin{scope}[on background layer]
+    \node[draw=oiBorder, fill=oiLight!55, line width=0.7pt, rounded corners=4pt,
+          fit=(saLbl)(sa1)(sa2)(sa3)(prLbl)(pr1)(pr2)(pr3), inner sep=10pt] (panelB) {};
+\end{scope}
+
+\node[sec, text=oiBlue!90!black, above=0.20cm of panelB.north west, anchor=south west] {B. Hierarchical Multi-Teacher Distillation and Rigor Verification (Zero Closed-Model Text Distilled)};
+
+% Clean vertical connector from Proof-Idea Clustering down into Panel B
+\draw[blueflow] (clust.south) -- (clust.south |- panelB.north);
+
+% ============================================================================
+% BOTTOM OUTPUT BAR: DECONTAMINATION + FINAL BALANCED CORPUS
+% ============================================================================
+\node[outbox, text width=17.4cm, minimum height=1.02cm, below=0.55cm of panelB] (final) {
+    {\fontsize{8.0}{9.4}\selectfont\bfseries\color{oiTeal!90!black} n-gram + Dense Embedding Decontamination (0\% IMO-Bench / Val Overlap) $\;\longrightarrow\;$ 2,079 Curated Informal-Math Traces}\\[3pt]
+    {\fontsize{6.9}{8.2}\selectfont\color{oiGray} Combined with 417 RefGrader Proof-Grading traces (next figure): 646 Algebra $\cdot$ 570 Combinatorics $\cdot$ 492 Number Theory $\cdot$ 371 Geometry $\;\to\;$ 54-Step Halo SFT}
+};
+
+\draw[tealflow] (panelB.south) -- (final.north);
+
+\end{tikzpicture}
+\end{document}
