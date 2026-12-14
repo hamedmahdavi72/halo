@@ -50,26 +50,30 @@
 ]
 
 % ============================================================================
-% PANEL A: SHARED UPSTREAM SELECTION (relative positioning = zero overlap)
+% PANEL A: SHARED UPSTREAM SELECTION (uniform 3-line schema: Title / Action / Count)
 % ============================================================================
-\node[stdbox, text width=3.45cm] (raw) {
-    {\fontsize{8.0}{9.2}\selectfont\bfseries 49,042 Raw Problems}\\[3pt]
-    {\fontsize{6.8}{8}\selectfont\color{oiGray} 7 public math corpora}
+\node[stdbox, text width=3.55cm, minimum height=1.42cm] (raw) {
+    {\fontsize{7.8}{9}\selectfont\bfseries 1. Raw Math Pool}\\[2pt]
+    {\fontsize{6.5}{7.6}\selectfont\color{oiGray} 7 public math corpora}\\[3pt]
+    {\fontsize{7.3}{8.4}\selectfont\bfseries\color{black!85} 49,042 problems}
 };
 
-\node[stdbox, text width=3.65cm, right=0.72cm of raw] (filt) {
-    {\fontsize{8.0}{9.2}\selectfont\bfseries 3-Stage Filter Cascade}\\[3pt]
-    {\fontsize{6.8}{8}\selectfont\color{oiGray} 33,401 clean ($\approx$98\% audit)}
+\node[stdbox, text width=3.75cm, minimum height=1.42cm, right=0.62cm of raw] (filt) {
+    {\fontsize{7.8}{9}\selectfont\bfseries 2. Filter Cascade}\\[2pt]
+    {\fontsize{6.5}{7.6}\selectfont\color{oiGray} Rule + L24 probe + rubric}\\[3pt]
+    {\fontsize{7.3}{8.4}\selectfont\bfseries\color{black!85} 33,401 clean ($\approx$98\%)}
 };
 
-\node[amberbox, text width=3.95cm, right=0.65cm of filt] (sieve) {
-    {\fontsize{8.0}{9.2}\selectfont\bfseries\color{oiAmber!75!black} Base Difficulty Sieve}\\[3pt]
-    {\fontsize{6.8}{8}\selectfont\color{oiGray} Drop items Base solves}
+\node[amberbox, text width=3.75cm, minimum height=1.42cm, right=0.62cm of filt] (sieve) {
+    {\fontsize{7.8}{9}\selectfont\bfseries\color{oiAmber!75!black} 3. Difficulty Sieve}\\[2pt]
+    {\fontsize{6.5}{7.6}\selectfont\color{oiGray} Drop Base-solved items}\\[3pt]
+    {\fontsize{7.3}{8.4}\selectfont\bfseries\color{oiAmber!70!black} 18,152 hard problems}
 };
 
-\node[novelbox, text width=3.85cm, right=0.72cm of sieve] (clust) {
-    {\fontsize{8.0}{9.2}\selectfont\bfseries\color{oiBlue!90!black} Proof-Idea Clustering}\\[3pt]
-    {\fontsize{6.8}{8}\selectfont\color{oiBlue!75!black} Tag idea; keep hardest}
+\node[novelbox, text width=3.85cm, minimum height=1.42cm, right=0.62cm of sieve] (clust) {
+    {\fontsize{7.8}{9}\selectfont\bfseries\color{oiBlue!90!black} 4. Idea Clustering}\\[2pt]
+    {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!75!black} 7,066 clusters; hardest / idea}\\[3pt]
+    {\fontsize{7.3}{8.4}\selectfont\bfseries\color{oiBlue!90!black} 3,969 SFT candidates}
 };
 
 \node[sec, text=black!85, above=0.28cm of raw.north west, anchor=south west] {A. Shared Filtering, Base-Model Difficulty Sieve, and Proof-Idea Selection};
@@ -97,9 +101,9 @@
     {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!80!black} 2$\times$ rigor check $\to$ ref solution + 4$\times$ verify}
 };
 
-\node[outbox, text width=2.15cm, minimum height=1.10cm, right=0.65cm of sa2] (sa3) {
-    {\fontsize{7.3}{8.4}\selectfont\bfseries\color{oiTeal!90!black} 999 Short-Ans.}\\[2pt]
-    {\fontsize{6.4}{7.5}\selectfont\color{oiTeal!80!black} Verified}
+\node[outbox, text width=2.25cm, minimum height=1.10cm, right=0.55cm of sa2] (sa3) {
+    {\fontsize{7.4}{8.5}\selectfont\bfseries\color{oiTeal!90!black} Short-Answer}\\[2pt]
+    {\fontsize{6.8}{7.8}\selectfont\bfseries\color{oiTeal!85!black} 999 verified}
 };
 
 \draw[flow] (saLbl.east) -- (sa1.west);
@@ -122,9 +126,9 @@
     {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!80!black} Independent 2nd-opinion; unanimous 4/4 on Geometry}
 };
 
-\node[outbox, text width=2.05cm, minimum height=1.10cm] (pr3) at (sa3 |- prLbl) {
-    {\fontsize{7.5}{8.6}\selectfont\bfseries\color{oiTeal!90!black} 663 Proofs}\\[2pt]
-    {\fontsize{6.4}{7.5}\selectfont\color{oiTeal!80!black} 7/7 Verified}
+\node[outbox, text width=2.25cm, minimum height=1.10cm] (pr3) at (sa3 |- prLbl) {
+    {\fontsize{7.4}{8.5}\selectfont\bfseries\color{oiTeal!90!black} Olympiad Proofs}\\[2pt]
+    {\fontsize{6.8}{7.8}\selectfont\bfseries\color{oiTeal!85!black} 663 verified}
 };
 
 \draw[flow] (prLbl.east) -- (pr1.west);
