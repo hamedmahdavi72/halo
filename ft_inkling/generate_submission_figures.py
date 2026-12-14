@@ -37,12 +37,12 @@ plt.rcParams.update({
     "ps.fonttype": 42,
 })
 
-BLUE = "#0072B2"
-TEAL = "#009E73"
-ORANGE = "#E69F00"
-VERM = "#D55E00"
-GRAY = "#555555"
-LIGHT = "#D1D5DB"
+BLUE = "#3B5BDB"      # Royal indigo (primary / submitted model)
+TEAL = "#0D9488"      # Refined emerald-teal (positive / recall / proofs)
+ORANGE = "#D97706"    # Warm muted amber (secondary / ablation)
+VERM = "#DC4C46"      # Soft terracotta-coral (defects / errors)
+GRAY = "#475569"      # Cool slate
+LIGHT = "#E2E8F0"     # Alabaster slate (baseline)
 
 
 def _save(fig: plt.Figure, stem: str) -> None:
