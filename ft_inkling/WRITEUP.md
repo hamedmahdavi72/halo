@@ -62,6 +62,13 @@ Probing across depth reveals a clear mechanistic separation. Shallow layers capt
 
 To prevent near-duplicate problems from dominating training updates, we tagged candidate problems by core solution idea, clustered them semantically, and retained the hardest non-trivial representative from each cluster. We removed easy problems that the base model already solved reliably so training compute stayed concentrated on frontier reasoning.
 
+> **Example: How Idea-Level Clustering Differs from Topic Clustering**  
+> In Olympiad mathematics, two problems with completely different wording often hinge on the exact same proof mechanism, whereas two problems in the same broad subject can require unrelated tools. Rather than deduplicating by surface text or broad category, we tag each candidate with its core proof move and cluster those tags semantically:
+> - **Number Theory cluster (10 problems):** ten differently worded divisibility problems that all reduce to the Lifting-the-Exponent lemma, tracking the exact prime power dividing $x^n \pm y^n$.
+> - **Geometry cluster (13 problems):** thirteen distinct triangle and circle configurations whose decisive step is proving four points are concyclic by matching products of directed segment lengths via power of a point.
+>
+> After discarding easy items that the base model already solves reliably, we retain the hardest non-trivial representative from each cluster. This preserves broad strategic coverage across proof techniques instead of spending training steps on repeated clones of one lemma.
+
 Baseline diagnostics showed Euclidean geometry as the weakest proof category. We ran a targeted geometry distillation pipeline that shortlisted Olympiad geometry proofs, pre-filtered trivial items, generated reasoning traces with strong frontier teachers, and verified candidates through multi-pass review. Finally, we ran both n-gram overlap and dense embedding cosine-similarity checks against all IMO-Bench tracks and our held-out validation split, manually inspecting every candidate pair and purging all overlaps prior to training.
 
 ### 3.3 Two-Pass Mathematical Adjudication
