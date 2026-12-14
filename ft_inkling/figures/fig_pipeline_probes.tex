@@ -6,20 +6,20 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
 
-% Warm editorial tech-report palette (terracotta / sage / rust / warm espresso)
-\definecolor{oiBlue}{HTML}{C85A32}
-\definecolor{oiTeal}{HTML}{4A7C59}
-\definecolor{oiVerm}{HTML}{A63A3A}
-\definecolor{oiGray}{HTML}{5C534A}
-\definecolor{oiLight}{HTML}{FAF6F1}
-\definecolor{oiBorder}{HTML}{D6CCC2}
-\definecolor{oiBlueFill}{HTML}{FDF2EC}
-\definecolor{oiTealFill}{HTML}{F1F7F3}
-\definecolor{oiVermFill}{HTML}{FDF0F0}
+% Unified NeurIPS warm editorial palette (exact match with generate_submission_figures.py)
+\definecolor{oiBlue}{HTML}{B84A27}
+\definecolor{oiTeal}{HTML}{3D6E52}
+\definecolor{oiVerm}{HTML}{9E3333}
+\definecolor{oiGray}{HTML}{4A433D}
+\definecolor{oiLight}{HTML}{FAF7F3}
+\definecolor{oiBorder}{HTML}{D5CEC5}
+\definecolor{oiBlueFill}{HTML}{FDF4EE}
+\definecolor{oiTealFill}{HTML}{F2F7F4}
+\definecolor{oiVermFill}{HTML}{FDF2F2}
 
 \begin{document}
 \begin{tikzpicture}[
-    font=\sffamily,
+    font=\rmfamily,
     >=Stealth,
     line cap=round,
     line join=round,
@@ -47,8 +47,8 @@
     flow/.style={->, draw=oiGray!85, line width=0.8pt},
     blueflow/.style={->, draw=oiBlue, line width=0.95pt},
     dropflow/.style={->, draw=oiVerm!85, dashed, line width=0.75pt},
-    lbl/.style={font=\sffamily\fontsize{6.8}{8}\selectfont, text=oiGray},
-    sec/.style={font=\sffamily\bfseries\fontsize{8.3}{9.5}\selectfont, anchor=west}
+    lbl/.style={font=\rmfamily\fontsize{6.8}{8}\selectfont, text=oiGray},
+    sec/.style={font=\rmfamily\bfseries\fontsize{8.3}{9.5}\selectfont, anchor=west}
 ]
 
 % ============================================================================
@@ -96,11 +96,11 @@
 };
 
 \draw[dropflow] (s1.south) -- (s1.south |- discard.north)
-    node[midway, left=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {structural};
+    node[midway, left=3pt, font=\rmfamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {structural};
 \draw[dropflow] (s2.south) -- (s2.south |- discard.north)
-    node[midway, right=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {$\hat{p} < \tau_{95}$};
+    node[midway, right=3pt, font=\rmfamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {$\hat{p} < \tau_{95}$};
 \draw[dropflow] (s3.south) -- (s3.south |- discard.north)
-    node[midway, right=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {semantic};
+    node[midway, right=3pt, font=\rmfamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {semantic};
 
 % ============================================================================
 % PANEL B: PROGRESSIVE ZOOM — SINGLE-PREFILL LINEAR PROBE MECHANISM
@@ -122,7 +122,7 @@
 \node[sec, text=oiBlue!90!black] at (0.32, 2.93) {B. Zoom-In: Single-Prefill Internal-Representation Linear Probe (Zero Decoding)};
 
 % --- Block 1: Tokenized input strip (x = 0.32 .. 2.89) ---
-\node[lbl, font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (1.60, 2.28) {Prompt + Candidate};
+\node[lbl, font=\rmfamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (1.60, 2.28) {Prompt + Candidate};
 \draw[draw=oiBorder, fill=white, rounded corners=1.5pt, line width=0.55pt] (0.32, 1.38) rectangle (0.78, 1.88);
 \node[font=\fontsize{5.9}{7}\selectfont, text=oiGray] at (0.55, 1.63) {$t_1$};
 \draw[draw=oiBorder, fill=white, rounded corners=1.5pt, line width=0.55pt] (0.83, 1.38) rectangle (1.29, 1.88);
@@ -143,29 +143,29 @@
 % --- Block 2: 32-Layer 9B Backbone Stack (x = 3.55 .. 6.65) ---
 \draw[draw=oiGray!55, fill=white, rounded corners=3pt, line width=0.65pt]
     (3.55, 0.46) rectangle (6.65, 2.58);
-\node[font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (5.10, 2.36) {Frozen 9B Backbone};
+\node[font=\rmfamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (5.10, 2.36) {Frozen 9B Backbone};
 
 % Layer strips (bottom to top: L08, L16, L24 highlighted, L32)
 \draw[draw=oiBorder, fill=oiLight, rounded corners=1.5pt, line width=0.5pt] (3.75, 0.64) rectangle (6.45, 0.93);
-\node[font=\sffamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 0.785) {Layer 8 (25\% depth)};
+\node[font=\rmfamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 0.785) {Layer 8 (25\% depth)};
 
 \draw[draw=oiBorder, fill=oiLight, rounded corners=1.5pt, line width=0.5pt] (3.75, 1.02) rectangle (6.45, 1.31);
-\node[font=\sffamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 1.165) {Layer 16 (50\% depth)};
+\node[font=\rmfamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 1.165) {Layer 16 (50\% depth)};
 
 \draw[draw=oiBlue, fill=oiBlueFill, rounded corners=1.5pt, line width=1.0pt] (3.75, 1.40) rectangle (6.45, 1.71);
-\node[font=\sffamily\bfseries\fontsize{6.3}{7}\selectfont, text=oiBlue!90!black] at (4.94, 1.555) {Layer 24 (75\%)};
+\node[font=\rmfamily\bfseries\fontsize{6.3}{7}\selectfont, text=oiBlue!90!black] at (4.94, 1.555) {Layer 24 (75\%)};
 \fill[oiBlue] (6.26, 1.555) circle (2.0pt);
 
 \draw[draw=oiBorder, fill=oiLight, rounded corners=1.5pt, line width=0.5pt] (3.75, 1.80) rectangle (6.45, 2.09);
-\node[font=\sffamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 1.945) {Layer 32 (100\% depth)};
+\node[font=\rmfamily\fontsize{6.2}{7}\selectfont, text=oiGray] at (5.10, 1.945) {Layer 32 (100\% depth)};
 
 % Arrow 2 -> 3 (tapping L24 final token; wide 1.18cm open corridor from 6.65 to 7.88)
 \draw[draw=oiBlue, line width=0.95pt] (6.32, 1.555) -- (6.65, 1.555);
 \draw[blueflow] (6.65, 1.555) -- (7.86, 1.555)
-    node[midway, above=3pt, font=\sffamily\bfseries\fontsize{6.4}{7.5}\selectfont, text=oiBlue] {tap $t_T$};
+    node[midway, above=3pt, font=\rmfamily\bfseries\fontsize{6.4}{7.5}\selectfont, text=oiBlue] {tap $t_T$};
 
 % --- Block 3: Hidden state vector h^{(24)} (centered at x = 8.20) ---
-\node[font=\sffamily\bfseries\fontsize{7.0}{8.5}\selectfont, text=oiBlue!90!black] at (8.20, 2.36) {$\mathbf{h}^{(24)} \in \mathbb{R}^{4096}$};
+\node[font=\rmfamily\bfseries\fontsize{7.0}{8.5}\selectfont, text=oiBlue!90!black] at (8.20, 2.36) {$\mathbf{h}^{(24)} \in \mathbb{R}^{4096}$};
 % Vertical vector cells graphic
 \foreach \j/\op in {0/25, 1/60, 2/35, 3/80, 4/45, 5/70, 6/30} {
     \draw[draw=oiBlue!75, fill=oiBlue!\op, line width=0.45pt]
@@ -190,7 +190,7 @@
 % --- Block 5: Conformal High-Recall Calibration Gate (x = 12.55 .. 16.05) ---
 \draw[draw=oiGray!55, fill=white, rounded corners=3pt, line width=0.65pt]
     (12.55, 0.46) rectangle (16.05, 2.58);
-\node[font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (14.30, 2.36) {Conformal Gate ($\tau_{95}$)};
+\node[font=\rmfamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (14.30, 2.36) {Conformal Gate ($\tau_{95}$)};
 
 % Axes for mini score distribution
 \draw[draw=oiGray!70, line width=0.55pt] (12.82, 0.90) -- (15.78, 0.90);
@@ -202,11 +202,11 @@
     plot coordinates {(13.90,0.90) (14.20,1.01) (14.56,1.42) (14.92,1.74) (15.22,1.54) (15.50,1.10) (15.72,0.90)};
 % Conformal threshold vertical line
 \draw[draw=oiBlue, dashed, line width=0.95pt] (14.12, 0.84) -- (14.12, 1.94);
-\node[font=\sffamily\bfseries\fontsize{6.6}{7.5}\selectfont, text=oiBlue] at (14.12, 0.66) {$\tau_{95}$};
+\node[font=\rmfamily\bfseries\fontsize{6.6}{7.5}\selectfont, text=oiBlue] at (14.12, 0.66) {$\tau_{95}$};
 
 % Mini labels for Drop / Keep regions (clean margins from borders)
-\node[font=\sffamily\bfseries\fontsize{6.2}{7}\selectfont, text=oiVerm!90!black] at (13.45, 1.88) {Drop};
-\node[font=\sffamily\bfseries\fontsize{6.2}{7}\selectfont, text=oiTeal!85!black] at (15.05, 1.94) {Keep / Route};
+\node[font=\rmfamily\bfseries\fontsize{6.2}{7}\selectfont, text=oiVerm!90!black] at (13.45, 1.88) {Drop};
+\node[font=\rmfamily\bfseries\fontsize{6.2}{7}\selectfont, text=oiTeal!85!black] at (15.05, 1.94) {Keep / Route};
 
 \end{tikzpicture}
 \end{document}

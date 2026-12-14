@@ -36,7 +36,7 @@ To keep the narrative readable, we assign every model variant a fixed conceptual
 | Serving and decoding | Official Inkling vLLM container on NVIDIA B200; 4-bit NVFP4 and 8-bit MXFP8 experts with 7-token speculative decoding, temperature `1.0`, nucleus sampling top-$p$ `0.95`, 64k token cap |
 | Evaluation suites | Full International Mathematical Olympiad (IMO) AnswerBench v2 (`n = 400`), full IMO-GradingBench (`n = 1,000`), full IMO-ProofBench v2 (`n = 60`) plus four-seed stratified ProofBench (`n = 20`), and our newly assembled 2026 Post-Cutoff Olympiad Suite (`n = 80`, four seeds) |
 
-Evaluating on public benchmarks alone cannot rule out pre-training or fine-tuning contamination. We therefore constructed a contamination-free **2026 Post-Cutoff Olympiad Suite** strictly from contests released after the base model's September 26, 2026 cutoff: Baltic Way, Tournament of Towns, the United States Ersatz Math Olympiad (USEMO), China Mathematical Olympiad (China MO), Putnam, and Simon Marais. After deduplicating junior and senior overlaps and removing two malformed problems, 80 problems remained, of which 69 are strictly on-target Olympiad or Olympiad-style problems. For each problem we authored concise seven-point grading guidelines matching the IMO-ProofBench rubric and graded four independent samples per model with a frontier judge model.
+Evaluating on public benchmarks alone cannot rule out pre-training or fine-tuning contamination. We therefore constructed a contamination-free **2026 Post-Cutoff Olympiad Suite** strictly from contests released after the base model's September 26, 2026 cutoff: Baltic Way, Tournament of Towns, the United States Ersatz Math Olympiad (USEMO), China Mathematical Olympiad (China MO), Putnam, and Simon Marais. After deduplicating junior and senior overlaps and removing two malformed problems, 80 problems remained, of which 68 are strictly on-target Olympiad or Putnam proof problems and 57 are pure high-school Olympiad problems. For each problem we authored concise seven-point grading guidelines matching the IMO-ProofBench rubric and graded four independent samples per model with a frontier judge model.
 
 ---
 
@@ -86,14 +86,18 @@ After training the Full-Adapter Epoch-1 Model, we conducted a post-hoc audit of 
 
 ## 4. Results and Controlled Ablations
 
+All evaluations use the official Inkling vLLM container on NVIDIA B200 GPUs with 4-bit NVFP4 and 8-bit MXFP8 experts, 7-token speculative decoding, temperature `1.0`, nucleus sampling top-$p$ `0.95`, and a strict 64k-token generation cap. We evaluate across our contamination-free 2026 Post-Cutoff Olympiad Suite (`n = 80` across four seeds: 57 pure Olympiad problems plus 11 Putnam and 12 Simon Marais problems, giving 68 on-target problems) and the full public IMO-Bench tracks (`n = 400` AnswerBench v2 at 1 seed, `n = 1,000` GradingBench across 4–5 seeds, `n = 60` ProofBench v2 at 1 seed, and `n = 20` stratified ProofBench across 4 seeds). On proof suites we report perfect proof rate `P(7/7)` (fraction of sampled attempts scoring 7/7), four-seed `Pass@4` (fraction of problems with at least one 7/7 attempt across four seeds), `Best-of-4 mean` (average of each problem's highest score across four seeds), and finished-proof precision (share of non-truncated proofs earning 7/7).
+
 ### 4.1 Generalization on Post-Cutoff 2026 Olympiads
 
-The cleanest test of genuine mathematical improvement is performance on unseen contests held after the base model's knowledge cutoff. Notably, these gains come from only 2,079 curated informal-math traces trained for a single 54-step epoch, showing that disciplined filtering, idea-level deduplication, and multi-tier rigor verification can move an already strong Olympiad model without massive synthetic trace volume. On the 57 pure Olympiad post-cutoff problems, the Full-Adapter Epoch-1 Model lifts perfect proof rate `P(7/7)`—the fraction of sampled attempts scoring 7 out of 7—by 5.2 percentage points and four-seed `Pass@4`—the fraction of problems with at least one 7/7 attempt across four seeds—by 5.2 percentage points over the Base Model. Across all 69 on-target problems, Pass@4 rises from 69.6% to 75.4%, solving four additional unseen Olympiad problems. Gains are largest on the hardest proof papers: Tournament of Towns improves by 8.7 percentage points and USEMO by 8.3 percentage points, while Baltic Way and Putnam Olympiad-style problems also rise and China MO holds steady.
+The cleanest test of genuine mathematical improvement is performance on unseen contests held after the base model's knowledge cutoff. Notably, these gains come from only 2,079 curated informal-math traces trained for a single 54-step epoch, showing that disciplined filtering, idea-level deduplication, and multi-tier rigor verification can move an already strong Olympiad model without massive synthetic trace volume. On the 57 pure Olympiad post-cutoff problems, the Full-Adapter Epoch-1 Model lifts `P(7/7)` by 5.2 percentage points and four-seed `Pass@4` by 5.2 percentage points over the Base Model. Across all 68 on-target problems, `Pass@4` rises from 69.1% to 75.0%, solving four additional unseen Olympiad problems. Gains are largest on the hardest proof papers: Tournament of Towns improves by 8.7 percentage points and USEMO by 8.3 percentage points, while Baltic Way and Putnam also rise and the China Mathematical Olympiad holds steady.
 
 | Benchmark and Metric | Base Model | Full-Adapter Epoch-1 | Two-Epoch Variant |
 | :--- | :---: | :---: | :---: |
 | Post-Cutoff Olympiad Proofs (`n = 57`, 4 seeds), `P(7/7)` | `54.4%` | **`59.6%`** | `53.9%` |
 | Post-Cutoff Olympiad Proofs (`n = 57`, 4 seeds), `Pass@4` | `66.7%` | **`71.9%`** | `68.4%` |
+| Post-Cutoff On-Target (`n = 68`, 4 seeds), `P(7/7)` | `56.6%` | **`61.8%`** | `56.2%` |
+| Post-Cutoff On-Target (`n = 68`, 4 seeds), `Pass@4` | `69.1%` | **`75.0%`** | `70.6%` |
 | Post-Cutoff All Contests (`n = 80`, 4 seeds), `P(7/7)` | `60.0%` | **`63.4%`** | `57.5%` |
 | Post-Cutoff All Contests (`n = 80`, 4 seeds), `Pass@4` | `72.5%` | **`77.5%`** | `73.8%` |
 | Full IMO-AnswerBench v2 (`n = 400`, 1 seed), `Pass@1` | `77.25%` | `80.00%` | **`81.50%`** |
@@ -105,7 +109,16 @@ The cleanest test of genuine mathematical improvement is performance on unseen c
 
 ### 4.2 Full IMO-Bench Tracks and Failure Decomposition
 
-Across the full public IMO-Bench suites, the Full-Adapter Epoch-1 Model improves short-answer accuracy by 2.75 percentage points on all 400 AnswerBench problems while trimming mean generation length by roughly 6,200 tokens, and raises grading accuracy by 4.21 percentage points across all 1,000 GradingBench items. On the single-seed 60-problem ProofBench run, overall perfect counts match the base model closely while hard-tier truncation drops from 100% to 80%. On our four-seed stratified ProofBench evaluation, the solved set expands from 11 of 20 to 14 of 20 problems, the Best-of-4 mean—the average of each problem's highest score across four seeds—rises from 3.85 to 4.90 out of 7, and Geometry rises from 2.80 to 3.50 out of 7. Whenever either model finishes before the 64k token cap, precision exceeds 95%; almost every remaining proof miss is a budget truncation rather than an invalid proof.
+Across the full public IMO-Bench suites, the Full-Adapter Epoch-1 Model improves short-answer accuracy by 2.75 percentage points on all 400 AnswerBench problems while trimming mean generation length by roughly 6,200 tokens, and raises grading accuracy by 4.21 percentage points across all 1,000 GradingBench items. On the single-seed 60-problem ProofBench run, overall perfect counts match the base model closely while hard-tier truncation drops from 100% to 80%. On our four-seed stratified ProofBench evaluation, the solved set expands from 11 of 20 to 14 of 20 problems, the Best-of-4 mean rises from 3.85 to 4.90 out of 7, and Geometry rises from 2.80 to 3.50 out of 7. Whenever either model finishes before the 64k token cap, precision exceeds 95%; almost every remaining proof miss is a budget truncation rather than an invalid proof.
+
+| Diagnostic Metric (64k-Token Cap) | Base Model | Full-Adapter Epoch-1 |
+| :--- | :---: | :---: |
+| IMO-AnswerBench v2 (`n = 400`), Mean generation tokens | `38.2k` | **`32.0k`** |
+| IMO-ProofBench v2 hard tier (`n = 15`, 1 seed), 64k truncation rate | `100%` | **`80%`** |
+| Stratified ProofBench (`n = 20`, 4 seeds), Solved problems (`Pass@4`) | `11 / 20` | **`14 / 20`** |
+| Stratified ProofBench (`n = 20`, 4 seeds), Best-of-4 mean (of 7) | `3.85` | **`4.90`** |
+| Stratified ProofBench Geometry (`n = 5`, 4 seeds), Mean score (of 7) | `2.80` | **`3.50`** |
+| Stratified ProofBench (`n = 20`), Finished-proof precision (`7/7` if finished) | **`96.6%`** | `95.7%` |
 
 ![IMO-Bench failure decomposition and track gains](figures/fig4_truncation_vs_precision.png)
 
