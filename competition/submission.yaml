@@ -79,7 +79,8 @@ partner:
 
 # 7. Which submission is judged, and the rest
 final_review: true
-trajectories: []
+trajectories:
+  - "https://huggingface.co/datasets/hamedmahdavi72/halo-olympiad-trajectories"
 builds_on:
   - "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
   - "https://github.com/whitecircle/halo"
@@ -97,7 +98,7 @@ artifacts:
 agents:
   - {name: "Antigravity", model: "Gemini 4 Neon"}
   - {name: "Claude Code", model: "Claude Opus 5.5"}
-notes: "Final lock-in verified: all four public HuggingFace artifacts (53.61 GB merged checkpoint + LoRA adapter, training corpus, 2026 post-cutoff eval suite, static writeup Space with PDF) and public X post are live and accessible without login."
+notes: "Final lock-in verified: all five public HuggingFace artifacts (53.61 GB merged checkpoint + LoRA adapter, training corpus, 2026 post-cutoff eval suite, sanitized agent trajectories, static writeup Space with PDF) and public X post are live and accessible without login."
 limitations: "64k-token reasoning-budget exhaustion remains the main frontier proof ceiling (over 95% of finished proofs earn 7/7); serving requires NVFP4/MXFP8 expert quantization, which attenuates part of the expert adapter update; single-seed full AnswerBench (n=400) and ProofBench (n=60) carry sampling variance; automated proof grading uses Gemini 3.1 Pro from the same frontier family used during curation verification (blind rubrics, zero closed-model text distilled); modest -6.3 pp single-sample dip on university-analysis-heavy Simon Marais (Pass@4 tied at 91.7%)."
 extra:
   model: "thinkingmachines/Inkling-2-Mini"
