@@ -105,8 +105,8 @@
 
 \node[novelbox, text width=4.45cm, below=0.26cm of j1] (j2) {
     {\fontsize{7.1}{8.2}\selectfont\bfseries\color{oiBlue!90!black} Judge 2 (Open): DeepSeek-V4.1-Flash}\\[2pt]
-    {\fontsize{6.3}{7.4}\selectfont\color{oiBlue!80!black} Score $J_2$ + 5-step error-propagation}\\
-    {\fontsize{6.3}{7.4}\selectfont\color{oiBlue!80!black} trace (distilled to SFT)}
+    {\fontsize{6.3}{7.4}\selectfont\color{oiBlue!80!black} Score $J_2$ + explicit error-propagation}\\
+    {\fontsize{6.3}{7.4}\selectfont\color{oiBlue!80!black} analysis (distilled to SFT)}
 };
 
 \node[amberbox, text width=4.45cm, below=0.26cm of j2] (j3) {
@@ -130,7 +130,7 @@
     {\fontsize{6.6}{7.8}\selectfont\color{oiTeal!85!black}\bfseries 4-Tier Coverage}\\
     {\fontsize{6.4}{7.6}\selectfont\color{oiGray} 0 / 1--3 / 4--6 / 7}\\[6pt]
     {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!85!black}\bfseries Open-Weight}\\
-    {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!85!black}\bfseries CoT Only}
+    {\fontsize{6.5}{7.6}\selectfont\color{oiBlue!85!black}\bfseries Traces Only}
 };
 
 % Clean arrows between columns
@@ -140,7 +140,7 @@
 \draw[tealflow] (judgeBox.east) -- (out.west);
 
 % Top title aligned directly to left edge of Column 1 (zero left margin waste)
-\node[sec, text=black!85, anchor=south west] at ($(pool.west |- candBox.north)+(0, 0.30cm)$) {RefGrader-Style Multi-Tier Proof-Grading Synthesis (Zero Closed-Model CoT Distilled)};
+\node[sec, text=black!85, anchor=south west] at ($(pool.west |- candBox.north)+(0, 0.30cm)$) {RefGrader-Style Multi-Tier Proof-Grading Synthesis (Zero Closed-Model Text Distilled)};
 
 \end{tikzpicture}
 \end{document}
