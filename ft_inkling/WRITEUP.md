@@ -58,7 +58,7 @@ Probing across depth reveals a clear mechanistic separation. Shallow layers capt
 
 ![Frozen-benchmark performance of the filtering stack](figures/fig1_linear_probes.png)
 
-### 3.2 V3 Corpus Construction: Difficulty Sieve, Hierarchical Sampling, and Grading Synthesis
+### 3.2 Training Corpus Construction: Difficulty Sieve, Hierarchical Sampling, and Grading Synthesis
 
 Running the three-stage cascade across 49,042 raw problems drawn from seven public mathematics corpora reduced the pool to 33,401 clean Olympiad-level text problems—19,837 short-answer and 13,564 proof problems. Initial deduplication and benchmark decontamination removed 1,181 items, the pure-Python rule and symbol screen dropped 3,294 structural defects, the local Layer-24 linear probe dropped 4,197 subtle defects at zero API cost, and the fast rubric judge removed 6,969 ill-posed, wrong-answer, or elementary items. An independent cross-family audit on 50 random survivors confirmed roughly 98% prompt cleanliness with zero elementary trivia.
 
@@ -76,7 +76,7 @@ From this clean pool, we built the 2,079 informal-math traces used to train our 
 >
 > After discarding easy items that the base model already solves reliably, we retain the hardest non-trivial representative from each cluster. This preserves broad strategic coverage across proof techniques instead of spending training steps on repeated clones of one lemma.
 
-### 3.3 Post-Hoc Mathematical Adjudication (Two-Epoch Ablation)
+### 3.3 Post-Hoc Trace Adjudication for the Two-Epoch Ablation
 
 After training the Full-Adapter Epoch-1 Model, we conducted a post-hoc audit of all 2,079 informal-math traces to measure what subtle defects survive automated verification and whether a stricter second-pass dataset would improve downstream proofs. We audited the pool in two passes: a batched screening pass followed by single-trace independent mathematical verification on every flagged item. Pass 1 flagged 332 items, and Pass 2 single-trace adjudication confirmed 242 defects while rescuing 90 false positives from over-strict screening. Nearly 60% of confirmed defects were problem-side issues rather than teacher mistakes, while grading traces were already 99% clean. A follow-up triage separated genuinely broken statements from salvageable prompts, and selective resampling produced the 1,925-trace subset used for our Two-Epoch Re-Adjudicated Variant ablation.
 
