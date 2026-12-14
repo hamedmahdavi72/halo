@@ -8,8 +8,8 @@ partner_tracks:
   - "nebius"
   - "openrouter"
   - "firecrawl"
-title: "Olympiad math post-training for Inkling-2-Mini via internal-representation linear-probe filtering and two-pass mathematical adjudication"
-description: "Post-trained thinkingmachines/Inkling-2-Mini with Halo (4x B200, 64k BFD packing, LoRA r=16 on attention + all 128 MoE experts) on 1,925 rigorously curated non-Lean Olympiad proof, short-answer, and 0-7 grading traces. Built a verified D1-D3 dirty-data cascade including zero-cost Qwen3.5-9B internal-representation linear probes (0.9556 AUROC on subtle dirty prompts, 0.9128 AUROC on ProcessBench subtle proof flaws), idea-level clustering with targeted geometry distillation, embedding-based leakage removal, and two-pass mathematical adjudication that removed 242 confirmed defects while rescuing 90 false positives."
+title: "Curated Post-Training for Olympiad Mathematics: Linear-Probe Filtering, Synthetic Distillation, and Contamination-Free Evaluation on Inkling-2-Mini"
+description: "Post-trained thinkingmachines/Inkling-2-Mini with White Circle Halo (4x B200, 64k best-fit-decreasing packing, LoRA r=16 alpha=32 on attention + all 128 routed MoE experts, 1 epoch / 54 steps) on a curated 2,966-trace corpus centered on 2,079 informal-math traces (999 short-answer, 663 Olympiad proofs, 417 RefGrader-style 0-7 grading traces) plus 887 kernel-verified auxiliary formal traces. Key components: a three-stage dirty-data filter cascade (49,042 -> 33,401 clean problems) featuring zero-cost single-prefill Layer-24 linear probes on Qwen3.5-9B (0.956 AUROC on subtle dirty prompts, 0.913 AUROC on ProcessBench), base-model difficulty sieving, core proof-idea clustering, cost-aware multi-teacher escalation with two-stage derivation-rigor auditing, RefGrader-style multi-tier grading synthesis with adversarial subtle-flaw mutations, targeted Euclidean geometry distillation, 134 CombiGraph-Vis combinatorics traces, and strict n-gram + embedding decontamination."
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # 2. How we run it
@@ -22,23 +22,28 @@ run:
 
 # 3. What you measured
 result:
-  metric: "Post-cutoff 2026 Olympiad Pass@4 (all 80 post-cutoff problems)"
+  metric: "2026 Post-Cutoff Pre-College Olympiad Proofs (n=57, 4 seeds) P(7/7)"
   unit: "%"
-  baseline: 72.5
-  value: 77.5
+  baseline: 54.4
+  value: 59.6
   repeats: 4
   seed: 42
-  conditions: "vllm/vllm-openai:inkling-2-mini on NVIDIA B200, NVFP4 (layers 0-19) + MXFP8 (layers 20-23), DSpark-7 lossless speculative decoding, max_tokens=65536, temperature=1.0, top_p=0.95, seeds 101-104 (post-cutoff) and full IMO-Bench, Gemini 3.1 Pro guideline judge"
+  conditions: "vllm/vllm-openai:inkling-2-mini on NVIDIA B200, 4-bit NVFP4 + 8-bit MXFP8 experts, 7-token speculative decoding, max_tokens=65536, temperature=1.0, top_p=0.95, 4 seeds (101-104) on 2026 Post-Cutoff Suite and full IMO-Bench suites, blind Gemini 3.1 Pro rubric judge"
   points:
-    - {label: "Post-cutoff All 80 Pass@4 (%)", baseline: 72.5, value: 77.5}
-    - {label: "Post-cutoff All 80 P(7/7) (%)", baseline: 60.0, value: 63.4}
-    - {label: "Post-cutoff Olympiad 57 Pass@4 (%)", baseline: 66.7, value: 71.9}
-    - {label: "Post-cutoff Olympiad 57 P(7/7) (%)", baseline: 54.4, value: 59.6}
-    - {label: "Full IMO-AnswerBench v2 (n=400) Pass@1 (%)", baseline: 77.25, value: 80.00}
-    - {label: "Full IMO-GradingBench (n=1000, 4-5 seeds) Acc (%)", baseline: 60.46, value: 64.67}
-    - {label: "Full IMO-ProofBench v2 (n=60, seed 101) Mean (/7)", baseline: 4.08, value: 4.07}
-    - {label: "Stratified ProofBench v2 (n=20, 4 seeds) Best-of-4 (/7)", baseline: 3.85, value: 4.90}
-    - {label: "Stratified ProofBench v2 Geometry Mean (/7)", baseline: 2.80, value: 3.50}
+    - {label: "Post-Cutoff Pre-College Olympiad (n=57, 4s) P(7/7) (%)", baseline: 54.4, value: 59.6}
+    - {label: "Post-Cutoff Pre-College Olympiad (n=57, 4s) Pass@4 (%)", baseline: 66.7, value: 71.9}
+    - {label: "Post-Cutoff Olympiad + Putnam (n=68, 4s) P(7/7) (%)", baseline: 56.6, value: 61.8}
+    - {label: "Post-Cutoff Olympiad + Putnam (n=68, 4s) Pass@4 (%)", baseline: 69.1, value: 75.0}
+    - {label: "Post-Cutoff All Contests (n=80, 4s) P(7/7) (%)", baseline: 60.0, value: 63.4}
+    - {label: "Post-Cutoff All Contests (n=80, 4s) Pass@4 (%)", baseline: 72.5, value: 77.5}
+    - {label: "Full IMO-AnswerBench v2 (n=400, 1s) Pass@1 (%)", baseline: 77.25, value: 80.00}
+    - {label: "Full IMO-GradingBench (n=1,000, pooled) 4-Class Acc (%)", baseline: 60.46, value: 64.67}
+    - {label: "Full IMO-GradingBench (n=1,000, 4s ens.) 4-Class Acc (%)", baseline: 60.30, value: 66.40}
+    - {label: "Full IMO-GradingBench (n=1,000, 4s ens.) QWK", baseline: 0.753, value: 0.795}
+    - {label: "Full IMO-GradingBench (n=1,000, 4s ens.) MAE (lower=better)", baseline: 1.340, value: 1.186}
+    - {label: "Full IMO-ProofBench v2 (n=60, 1s) Mean (/7)", baseline: 4.08, value: 4.07}
+    - {label: "Stratified ProofBench v2 (n=20, 4s) Best-of-4 (/7)", baseline: 3.85, value: 4.90}
+    - {label: "Stratified ProofBench v2 Geometry (n=5, 4s) Mean (/7)", baseline: 2.80, value: 3.50}
 
 # 4. Optimization tracks (unused for ft-*)
 optimization:
@@ -50,10 +55,10 @@ optimization:
 
 # 5. Post-training tracks
 finetune:
-  checkpoint: "TODO_PUBLIC_HF_MODEL_REPO"
+  checkpoint: "https://huggingface.co/hamedmahdavi72/inkling2-mini-halo-olympiad"
   recipe: "ft_inkling/configs/inkling2_mini_sft_v3_clean_64k_4xb200.yaml"
   command: "torchrun --nproc_per_node=4 scripts/training/sft/sft.py ft_inkling/configs/inkling2_mini_sft_v3_clean_64k_4xb200.yaml --report_to=none"
-  dataset: "TODO_PUBLIC_HF_TRAIN_DATASET_REPO"
+  dataset: "https://huggingface.co/datasets/hamedmahdavi72/halo-olympiad-sft-corpus"
   dataset_code: "ft_inkling/curation/build_sft_rl_splits.py"
   generated_with:
     - "openrouter: deepseek/deepseek-v4.1-flash-1017"
@@ -61,36 +66,39 @@ finetune:
     - "openrouter: moonshotai/kimi-k3.1-pro"
     - "modal: thinkingmachines/Inkling-2-Small"
     - "nebius: Qwen/Qwen3-Embedding-8B"
-  eval_command: "modal run ft_inkling/evals/modal_eval_inkling2_ckpt.py --ckpt TODO_PUBLIC_HF_MODEL_REPO --tag ft_inkling_eval --seeds 42,101,102,103 --suites proof,answer,grading --num-workers 2"
-  eval_data: "TODO_PUBLIC_HF_EVAL_DATASET_REPO"
+    - "local: Qwen3.5-9B-4bit (prefill-only linear probes)"
+  eval_command: "modal run ft_inkling/evals/modal_eval_inkling2_ckpt.py --ckpt hamedmahdavi72/inkling2-mini-halo-olympiad --tag ft_inkling_eval --seeds 42,101,102,103 --suites proof,answer,grading --num-workers 2"
+  eval_data: "https://huggingface.co/datasets/hamedmahdavi72/halo-olympiad-postcutoff-eval"
   post: "TODO_X_POST_URL"
 
 # 6. Best-use tracks
 partner:
-  used: "Modal (4x B200 Halo SFT training and 1-2x B200 NVFP4+DSpark vLLM evaluation), Token Factory by Nebius (Qwen3-Embedding-8B for D2 dual-view linear probing, clustering, and leakage audits; DeepSeek-V4.1-Flash Layer-2 filtering), OpenRouter (multi-teacher Olympiad trace distillation and resampling), Firecrawl (web extraction for contest discovery and docs)."
-  url: "TODO_PUBLIC_WRITEUP_URL"
+  used: "Modal (4x B200 Halo SFT training and 1-2x B200 NVFP4/MXFP8 vLLM evaluation), Token Factory by Nebius (Qwen3-Embedding-8B for dual-view linear probing, clustering, and contamination audits; DeepSeek-V4.1-Flash rubric filtering), OpenRouter (multi-teacher Olympiad proof and short-answer distillation and selective resampling), Firecrawl (web extraction for competition guidelines and 2026 post-cutoff contest discovery)."
+  url: "https://huggingface.co/spaces/hamedmahdavi72/halo-olympiad-writeup"
   video: ""
 
 # 7. Which submission is judged, and the rest
 final_review: false
 trajectories:
-  - "TODO_PUBLIC_HF_TRAJECTORIES_URL"
+  - "https://huggingface.co/datasets/hamedmahdavi72/halo-olympiad-trajectories"
 builds_on:
   - "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
   - "https://github.com/whitecircle/halo"
-writeup: "TODO_PUBLIC_WRITEUP_URL"
+writeup: "https://huggingface.co/spaces/hamedmahdavi72/halo-olympiad-writeup"
 artifacts:
   - "ft_inkling/figures/fig_pipeline_probes.png"
   - "ft_inkling/figures/fig1_linear_probes.png"
+  - "ft_inkling/figures/fig_synth_curation.png"
+  - "ft_inkling/figures/fig_refgrader_pipeline.png"
   - "ft_inkling/figures/fig2_curation_adjudication.png"
   - "ft_inkling/figures/fig3_postcutoff_olympiad.png"
   - "ft_inkling/figures/fig4_truncation_vs_precision.png"
   - "ft_inkling/figures/fig5_val_bpb_curves.png"
   - "ft_inkling/report.pdf"
 agents:
-  - {name: "Antigravity", model: "Gemini 4 Neon / Claude Opus 5.5"}
+  - {name: "Antigravity", model: "Gemini 4 Neon"}
   - {name: "Claude Code", model: "Claude Opus 5.5"}
-notes: "Placeholder URLs and SFT v4 final eval numbers to be filled in and final_review flipped to true prior to cutoff."
-limitations: "64k token truncation remains the main frontier proof ceiling (96-98% of finished proofs score 7/7); NVFP4 expert serving requantization slightly attenuates expert LoRA deltas; attention-only LoRA, Lean 4, and offline CISPO RL were tested and excluded after failing to outperform clean full-LoRA SFT."
+notes: "Awaiting live HF checkpoint upload confirmation and X post URL before flipping final_review to true."
+limitations: "64k-token reasoning-budget exhaustion remains the main frontier proof ceiling (over 95% of finished proofs earn 7/7); serving requires NVFP4/MXFP8 expert quantization, which attenuates part of the expert adapter update; single-seed full AnswerBench (n=400) and ProofBench (n=60) carry sampling variance; automated proof grading uses Gemini 3.1 Pro from the same frontier family used during curation verification (blind rubrics, zero closed-model text distilled); modest -6.3 pp single-sample dip on university-analysis-heavy Simon Marais (Pass@4 tied at 91.7%)."
 extra:
   model: "thinkingmachines/Inkling-2-Mini"
