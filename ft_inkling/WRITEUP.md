@@ -120,6 +120,17 @@ Across the full public IMO-Bench suites, the Full-Adapter Epoch-1 Model improves
 | Stratified ProofBench Geometry (`n = 5`, 4 seeds), Mean score (of 7) | `2.80` | **`3.50`** |
 | Stratified ProofBench (`n = 20`), Finished-proof precision (`7/7` if finished) | **`96.6%`** | `95.7%` |
 
+On proof grading across all 1,000 IMO-GradingBench items, Full-Adapter Epoch-1 improves not only four-class accuracy (+4.21 percentage points single-seed; +6.10 percentage points under four-seed majority vote) but also score error, linear correlation, and Quadratic Weighted Kappa (QWK), reducing mean absolute error (MAE) from `1.340` to `1.186` and lifting QWK from `0.753` to `0.795` under four-seed ensembling:
+
+| Model & Mode (`n = 1,000`) | 4-Class Acc | MAE (↓) | Pearson $r$ (↑) | QWK (↑) |
+| :--- | :---: | :---: | :---: | :---: |
+| Base Model (single seed) | `60.46%` | `1.368` | `0.798` | `0.742` |
+| **Full-Adapter Epoch-1 (single seed)** | **`64.67%`** | `1.222` | `0.808` | `0.777` |
+| Two-Epoch Variant (single seed) | `63.98%` | **`1.208`** | **`0.811`** | **`0.781`** |
+| Base Model (4-seed ensemble) | `60.30%` | `1.340` | `0.823` | `0.753` |
+| **Full-Adapter Epoch-1 (4-seed ensemble)** | **`66.40%`** | `1.186` | `0.834` | `0.795` |
+| Two-Epoch Variant (4-seed ensemble) | `66.00%` | **`1.171`** | **`0.835`** | **`0.800`** |
+
 ![IMO-Bench failure decomposition and track gains](figures/fig4_truncation_vs_precision.png)
 
 ### 4.3 Validation Dynamics and Controlled Ablations
