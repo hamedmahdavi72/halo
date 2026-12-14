@@ -80,6 +80,7 @@ builds_on:
   - "https://github.com/whitecircle/halo"
 writeup: "TODO_PUBLIC_WRITEUP_URL"
 artifacts:
+  - "ft_inkling/figures/fig_pipeline_probes.png"
   - "ft_inkling/figures/fig1_linear_probes.png"
   - "ft_inkling/figures/fig2_curation_adjudication.png"
   - "ft_inkling/figures/fig3_postcutoff_olympiad.png"
