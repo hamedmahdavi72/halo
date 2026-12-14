@@ -161,20 +161,20 @@
 
 % Arrow 2 -> 3 (tapping L24 final token; wide 1.18cm open corridor from 6.65 to 7.88)
 \draw[draw=oiBlue, line width=0.95pt] (6.32, 1.555) -- (6.65, 1.555);
-\draw[blueflow] (6.65, 1.555) -- (7.86, 1.555)
+\draw[blueflow] (6.65, 1.555) -- (7.76, 1.555)
     node[midway, above=3pt, font=\rmfamily\bfseries\fontsize{6.4}{7.5}\selectfont, text=oiBlue] {tap $t_T$};
 
-% --- Block 3: Hidden state vector h^{(24)} (centered at x = 8.20) ---
-\node[font=\rmfamily\bfseries\fontsize{7.0}{8.5}\selectfont, text=oiBlue!90!black] at (8.20, 2.36) {$\mathbf{h}^{(24)} \in \mathbb{R}^{4096}$};
+% --- Block 3: Hidden state vector h^{(24)} (centered at x = 8.10) ---
+\node[font=\rmfamily\bfseries\fontsize{6.6}{8}\selectfont, text=oiBlue!90!black] at (8.05, 2.36) {$\mathbf{h}^{(24)} \in \mathbb{R}^{4096}$};
 % Vertical vector cells graphic
 \foreach \j/\op in {0/25, 1/60, 2/35, 3/80, 4/45, 5/70, 6/30} {
     \draw[draw=oiBlue!75, fill=oiBlue!\op, line width=0.45pt]
-        (7.96, 0.88 + \j*0.17) rectangle (8.44, 1.05 + \j*0.17);
+        (7.86, 0.88 + \j*0.17) rectangle (8.34, 1.05 + \j*0.17);
 }
-\node[lbl, align=center] at (8.20, 0.56) {Last-token\\[-1pt]state};
+\node[lbl, align=center] at (8.10, 0.56) {Last-token\\[-1pt]state};
 
-% Arrow 3 -> 4 (clean 0.62cm gap)
-\draw[blueflow] (8.55, 1.555) -- (9.16, 1.555);
+% Arrow 3 -> 4 (clean gap)
+\draw[blueflow] (8.45, 1.555) -- (9.16, 1.555);
 
 % --- Block 4: Linear Probe & Platt Calibration (x = 9.22 .. 11.88) ---
 \node[novelbox, minimum width=2.65cm, minimum height=1.62cm] (probe) at (10.55, 1.555) {
@@ -204,9 +204,9 @@
 \draw[draw=oiBlue, dashed, line width=0.95pt] (14.12, 0.84) -- (14.12, 1.94);
 \node[font=\rmfamily\bfseries\fontsize{6.6}{7.5}\selectfont, text=oiBlue] at (14.12, 0.66) {$\tau_{95}$};
 
-% Mini labels for Drop / Keep regions (clean margins from borders)
-\node[font=\rmfamily\bfseries\fontsize{6.2}{7}\selectfont, text=oiVerm!90!black] at (13.45, 1.88) {Drop};
-\node[font=\rmfamily\bfseries\fontsize{6.2}{7}\selectfont, text=oiTeal!85!black] at (15.05, 1.94) {Keep / Route};
+% Mini labels for Drop / Keep regions (clean margins from borders and threshold line)
+\node[font=\rmfamily\bfseries\fontsize{6.0}{7}\selectfont, text=oiVerm!90!black] at (13.42, 1.88) {Drop};
+\node[font=\rmfamily\bfseries\fontsize{5.9}{7}\selectfont, text=oiTeal!85!black] at (15.16, 1.94) {Keep / Route};
 
 \end{tikzpicture}
 \end{document}
