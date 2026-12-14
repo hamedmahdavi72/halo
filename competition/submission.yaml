@@ -69,7 +69,7 @@ finetune:
     - "local: Qwen3.5-9B-4bit (prefill-only linear probes)"
   eval_command: "modal run ft_inkling/evals/modal_eval_inkling2_ckpt.py --ckpt hamedmahdavi72/inkling2-mini-halo-olympiad --tag ft_inkling_eval --seeds 42,101,102,103 --suites proof,answer,grading --num-workers 2"
   eval_data: "https://huggingface.co/datasets/hamedmahdavi72/halo-olympiad-postcutoff-eval"
-  post: "TODO_X_POST_URL"
+  post: "https://x.com/HamedMahdavi93/status/2132338271111848251"
 
 # 6. Best-use tracks
 partner:
@@ -78,7 +78,7 @@ partner:
   video: ""
 
 # 7. Which submission is judged, and the rest
-final_review: false
+final_review: true
 trajectories:
   - "https://huggingface.co/datasets/hamedmahdavi72/halo-olympiad-trajectories"
 builds_on:
@@ -98,7 +98,7 @@ artifacts:
 agents:
   - {name: "Antigravity", model: "Gemini 4 Neon"}
   - {name: "Claude Code", model: "Claude Opus 5.5"}
-notes: "Awaiting live HF checkpoint upload confirmation and X post URL before flipping final_review to true."
+notes: "Final lock-in verified: all five public HuggingFace artifacts (53.61 GB merged checkpoint + LoRA adapter, training corpus, 2026 post-cutoff eval suite, sanitized trajectories, static writeup Space with PDF) and public X post are live and accessible without login."
 limitations: "64k-token reasoning-budget exhaustion remains the main frontier proof ceiling (over 95% of finished proofs earn 7/7); serving requires NVFP4/MXFP8 expert quantization, which attenuates part of the expert adapter update; single-seed full AnswerBench (n=400) and ProofBench (n=60) carry sampling variance; automated proof grading uses Gemini 3.1 Pro from the same frontier family used during curation verification (blind rubrics, zero closed-model text distilled); modest -6.3 pp single-sample dip on university-analysis-heavy Simon Marais (Pass@4 tied at 91.7%)."
 extra:
   model: "thinkingmachines/Inkling-2-Mini"

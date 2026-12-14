@@ -31,6 +31,7 @@ Measured on NVIDIA B200 (`vllm/vllm-openai:inkling-2-mini`, 4-bit NVFP4 and 8-bi
 - **Training Dataset:** https://huggingface.co/datasets/hamedmahdavi72/halo-olympiad-sft-corpus
 - **Evaluation Suite:** https://huggingface.co/datasets/hamedmahdavi72/halo-olympiad-postcutoff-eval
 - **Sanitized Agent Trajectories:** https://huggingface.co/datasets/hamedmahdavi72/halo-olympiad-trajectories
+- **Public X Post:** https://x.com/HamedMahdavi93/status/2132338271111848251
 
 ## How to reproduce
 
