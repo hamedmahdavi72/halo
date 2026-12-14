@@ -58,7 +58,9 @@ Probing across depth reveals a clear mechanistic separation. Shallow layers capt
 
 ![Frozen-benchmark performance of the filtering stack](figures/fig1_linear_probes.png)
 
-### 3.2 Diversity Clustering, Geometry Distillation, and Contamination Hygiene
+### 3.2 Corpus Construction, Diversity Clustering, and Geometry Distillation
+
+Running the three-stage cascade across 49,042 raw problems drawn from seven public mathematics corpora reduced the pool to 33,401 clean Olympiad-level text problems—19,837 short-answer and 13,564 proof problems. Specifically, initial deduplication and benchmark decontamination removed 1,181 items, the pure-Python rule and symbol screen dropped 3,294 structural defects, the local Layer-24 linear probe dropped 4,197 subtle defects at zero API cost, and the fast rubric judge removed 6,969 ill-posed, wrong-answer, or elementary items. An independent cross-family audit on 50 random survivors confirmed roughly 98% prompt cleanliness with zero elementary trivia.
 
 To prevent near-duplicate problems from dominating training updates, we tagged candidate problems by core solution idea, clustered them semantically, and retained the hardest non-trivial representative from each cluster. We removed easy problems that the base model already solved reliably so training compute stayed concentrated on frontier reasoning.
 
@@ -69,13 +71,13 @@ To prevent near-duplicate problems from dominating training updates, we tagged c
 >
 > After discarding easy items that the base model already solves reliably, we retain the hardest non-trivial representative from each cluster. This preserves broad strategic coverage across proof techniques instead of spending training steps on repeated clones of one lemma.
 
-Baseline diagnostics showed Euclidean geometry as the weakest proof category. We ran a targeted geometry distillation pipeline that shortlisted Olympiad geometry proofs, pre-filtered trivial items, generated reasoning traces with strong frontier teachers, and verified candidates through multi-pass review. Finally, we ran both n-gram overlap and dense embedding cosine-similarity checks against all IMO-Bench tracks and our held-out validation split, manually inspecting every candidate pair and purging all overlaps prior to training.
+Baseline diagnostics showed Euclidean geometry as the weakest proof category. We ran a targeted geometry distillation pipeline that shortlisted Olympiad geometry proofs, pre-filtered trivial items, generated reasoning traces with strong frontier teachers, and verified candidates through multi-pass review. We also incorporated 134 combinatorics traces from our own CombiGraphViz dataset alongside multi-teacher short-answer, proof, and grading traces, yielding 2,079 informal-math training traces balanced across Algebra, Combinatorics, Number Theory, and Geometry. Finally, we ran both n-gram overlap and dense embedding cosine-similarity checks against all IMO-Bench tracks and our held-out validation split, manually inspecting every candidate pair and purging all overlaps prior to training our winning Full-Adapter Epoch-1 Model.
 
-### 3.3 Two-Pass Mathematical Adjudication
+### 3.3 Post-Hoc Mathematical Adjudication (Two-Epoch Ablation)
 
-To understand what subtle errors survive automated verification, we audited all 2,079 informal-math traces from the training pool in two passes: a batched screening pass followed by single-trace independent mathematical verification on every flagged item. Single-trace adjudication confirmed 242 genuine defects while rescuing 90 false positives from over-strict screening. Nearly 60% of confirmed defects were broken or incomplete problem statements rather than teacher mistakes; grading traces were already 99% clean. Dropping broken statements and resampling 93 valid problems produced the 1,925-trace subset used for our two-epoch ablation.
+After training the Full-Adapter Epoch-1 Model, we conducted a post-hoc audit of all 2,079 informal-math traces to measure what subtle defects survive automated verification and whether a stricter second-pass dataset would improve downstream proofs. We audited the pool in two passes: a batched screening pass followed by single-trace independent mathematical verification on every flagged item. Pass 1 flagged 332 items, and Pass 2 single-trace adjudication confirmed 242 defects while rescuing 90 false positives from over-strict screening. Nearly 60% of confirmed defects were problem-side issues rather than teacher mistakes, while grading traces were already 99% clean. A follow-up triage separated genuinely broken statements from salvageable prompts, and selective resampling produced the 1,925-trace subset used for our Two-Epoch Re-Adjudicated Variant ablation.
 
-![Two-pass mathematical adjudication of the informal-math training pool](figures/fig2_curation_adjudication.png)
+![Post-hoc two-pass mathematical adjudication of the informal-math training pool](figures/fig2_curation_adjudication.png)
 
 ---
 
@@ -121,7 +123,7 @@ Held-out validation bits-per-byte (BPB) declined smoothly across all three infor
 
 **Engineering constraints.** The official Inkling vLLM serving stack requires 4-bit NVFP4 and 8-bit MXFP8 expert weights and rejects unquantized BF16 experts. Requantizing merged BF16 expert weights after training introduces quantization error that attenuates part of the expert adapter update. We tested a calibrated-rounding requantization pass designed to preserve the adapter's linear action, but early stratified evaluations underperformed standard NVFP4 conversion, so we retained standard NVFP4 serving across all reported comparisons.
 
-**Third-party materials.** This submission builds on `thinkingmachines/Inkling-2-Mini` under Apache-2.0 and the competition branch of White Circle `Halo`. Source corpora and benchmarks include IMO-Bench, ProcessBench, DeepMath-103K, Nemotron-Math, Nemotron-Proofs, OlympiadBench, Iranian National Olympiad in Informatics (INOI) archives, and public 2026 post-cutoff contest papers from Baltic Way, Tournament of Towns, USEMO, China MO, Putnam, and Simon Marais. Synthetic distillation, embedding, filtering, and judging used DeepSeek-V4-Pro, DeepSeek-V4.1-Flash, Inkling-2-Small, Kimi-K3.1-Pro, Qwen3-Embedding-8B, Qwen3.5-9B-4bit, Gemini 3.1 Pro, Gemini 4 Hydrogen High, and Gemini 4 Neon High.
+**Third-party and author-created materials.** This submission builds on `thinkingmachines/Inkling-2-Mini` under Apache-2.0 and the competition branch of White Circle `Halo`. Source corpora and benchmarks include IMO-Bench, ProcessBench, DeepMath-103K, Nemotron-Math-v2, Nemotron-SFT-Math-v4, Nemotron-Math-Proofs-v2/v3, Omni-MATH, Olympiad Proof Problems, our own CombiGraphViz combinatorics dataset derived from Iranian National Olympiad in Informatics (INOI) problems, and public 2026 post-cutoff contest papers from Baltic Way, Tournament of Towns, USEMO, the China Mathematical Olympiad, Putnam, and Simon Marais. Synthetic distillation, embedding, filtering, and judging used DeepSeek-V4-Pro, DeepSeek-V4.1-Flash, Inkling-2-Small, Kimi-K3.1-Pro, GLM, Qwen3-Embedding-8B, Qwen3.5-9B-4bit, Gemini 3.1 Pro, Gemini 4 Hydrogen High, and Gemini 4 Neon High.
 
 ### Platforms Used
 
