@@ -6,16 +6,16 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
 
-% Modern editorial tech-report palette (indigo / emerald / terracotta / cool slate)
-\definecolor{oiBlue}{HTML}{3B5BDB}
-\definecolor{oiTeal}{HTML}{0D9488}
-\definecolor{oiVerm}{HTML}{DC4C46}
-\definecolor{oiGray}{HTML}{475569}
-\definecolor{oiLight}{HTML}{F8FAFC}
-\definecolor{oiBorder}{HTML}{CBD5E1}
-\definecolor{oiBlueFill}{HTML}{EEF2FF}
-\definecolor{oiTealFill}{HTML}{ECFDF5}
-\definecolor{oiVermFill}{HTML}{FEF2F2}
+% Warm editorial tech-report palette (terracotta / sage / rust / warm espresso)
+\definecolor{oiBlue}{HTML}{C85A32}
+\definecolor{oiTeal}{HTML}{4A7C59}
+\definecolor{oiVerm}{HTML}{A63A3A}
+\definecolor{oiGray}{HTML}{5C534A}
+\definecolor{oiLight}{HTML}{FAF6F1}
+\definecolor{oiBorder}{HTML}{D6CCC2}
+\definecolor{oiBlueFill}{HTML}{FDF2EC}
+\definecolor{oiTealFill}{HTML}{F1F7F3}
+\definecolor{oiVermFill}{HTML}{FDF0F0}
 
 \begin{document}
 \begin{tikzpicture}[
@@ -54,7 +54,7 @@
 % ============================================================================
 % PANEL A: OVERVIEW — THREE-STAGE FILTERING CASCADE (native width 16.4cm)
 % ============================================================================
-\node[sec, text=black!85] (secA) at (0, 6.65) {(a) Three-Stage Dirty-Data Filtering Cascade};
+\node[sec, text=black!85] (secA) at (0, 6.65) {A. Three-Stage Dirty-Data Filtering Cascade};
 
 \node[stdbox, minimum width=2.28cm] (raw) at (1.14, 5.50) {
     {\fontsize{7.8}{9}\selectfont\bfseries Raw Pool}\\[2pt]
@@ -68,7 +68,7 @@
 
 \node[novelbox, minimum width=3.18cm, right=0.78cm of s1] (s2) {
     {\fontsize{7.8}{9}\selectfont\bfseries\color{oiBlue!90!black} 2. Linear Probe}\\[2pt]
-    {\fontsize{6.6}{8}\selectfont\color{oiBlue!75!black} Single-prefill 9B ($L_{24}$)}
+    {\fontsize{6.6}{8}\selectfont\color{oiBlue!75!black} Single-prefill 9B (Layer 24)}
 };
 
 \node[stdbox, minimum width=2.76cm, right=0.78cm of s2] (s3) {
@@ -98,7 +98,7 @@
 \draw[dropflow] (s1.south) -- (s1.south |- discard.north)
     node[midway, left=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {structural};
 \draw[dropflow] (s2.south) -- (s2.south |- discard.north)
-    node[midway, right=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {$p < \tau_{95}$};
+    node[midway, right=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {$\hat{p} < \tau_{95}$};
 \draw[dropflow] (s3.south) -- (s3.south |- discard.north)
     node[midway, right=3pt, font=\sffamily\fontsize{6.4}{7.5}\selectfont, text=oiVerm!90!black] {semantic};
 
@@ -119,7 +119,7 @@
     \draw[draw=oiBlue!45, dashed, line width=0.65pt] (s2.south east) -- ($(zoomTopR)+(-0.40,0)$);
 \end{scope}
 
-\node[sec, text=oiBlue!90!black] at (0.32, 2.93) {(b) Zoom-In: Single-Prefill Internal-Representation Linear Probe (Zero Decoding)};
+\node[sec, text=oiBlue!90!black] at (0.32, 2.93) {B. Zoom-In: Single-Prefill Internal-Representation Linear Probe (Zero Decoding)};
 
 % --- Block 1: Tokenized input strip (x = 0.32 .. 2.89) ---
 \node[lbl, font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=black!85] at (1.60, 2.28) {Prompt + Candidate};
@@ -164,8 +164,8 @@
 \draw[blueflow] (6.65, 1.555) -- (7.86, 1.555)
     node[midway, above=3pt, font=\sffamily\bfseries\fontsize{6.4}{7.5}\selectfont, text=oiBlue] {tap $t_T$};
 
-% --- Block 3: Hidden state vector h_24 (centered at x = 8.20) ---
-\node[font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=oiBlue!90!black] at (8.20, 2.36) {$h_{24} \in \mathbb{R}^{4096}$};
+% --- Block 3: Hidden state vector h^{(24)} (centered at x = 8.20) ---
+\node[font=\sffamily\bfseries\fontsize{7.0}{8.5}\selectfont, text=oiBlue!90!black] at (8.20, 2.36) {$\mathbf{h}^{(24)} \in \mathbb{R}^{4096}$};
 % Vertical vector cells graphic
 \foreach \j/\op in {0/25, 1/60, 2/35, 3/80, 4/45, 5/70, 6/30} {
     \draw[draw=oiBlue!75, fill=oiBlue!\op, line width=0.45pt]
@@ -179,9 +179,9 @@
 % --- Block 4: Linear Probe & Platt Calibration (x = 9.22 .. 11.88) ---
 \node[novelbox, minimum width=2.65cm, minimum height=1.62cm] (probe) at (10.55, 1.555) {
     {\fontsize{7.4}{8.5}\selectfont\bfseries\color{oiBlue!90!black} Linear Probe}\\[3pt]
-    {\fontsize{7.2}{8.5}\selectfont $s = w^\top h_{24} + b$}\\[3pt]
-    {\fontsize{6.5}{7.8}\selectfont\color{oiGray} $p = \sigma(a s + c)$}\\[1pt]
-    {\fontsize{6.1}{7.2}\selectfont\color{oiGray} L2 logistic + OOF Platt}
+    {\fontsize{7.0}{8.5}\selectfont $s = \mathbf{w}^\top \mathbf{h}^{(24)} + b$}\\[3pt]
+    {\fontsize{6.5}{7.8}\selectfont\color{oiGray} $\hat{p} = \sigma(a s + c)$}\\[1pt]
+    {\fontsize{6.1}{7.2}\selectfont\color{oiGray} $L_2$ logistic + OOF Platt}
 };
 
 % Arrow 4 -> 5 (clean 0.58cm gap)

@@ -1,0 +1,146 @@
+# Curated Post-Training for Olympiad Mathematics: Linear-Probe Filtering, Synthetic Distillation, and Contamination-Free Evaluation on Inkling-2-Mini
+
+Team lead: `@hamedmahdavi72`  
+Track: `ft-inkling` (`thinkingmachines/Inkling-2-Mini`)  
+Repository: https://github.com/hamedmahdavi72/halo (branch `work`)
+
+---
+
+## 1. Overview and Takeaway
+
+We investigated how to improve an already capable open reasoning model on Olympiad-level mathematics across three distinct skills: writing complete competition proofs, solving difficult short-answer problems, and grading candidate proofs on the official seven-point Olympiad rubric. Rather than scaling up noisy public datasets, we asked whether disciplined data filtering, targeted synthetic distillation, and strict contamination control can move a strong base model reliably on unseen post-cutoff contests.
+
+Diagnosing the base model revealed a clear bottleneck. Whenever the model finishes a proof or a short-answer derivation within its generation budget, its reasoning is already remarkably accurate. Frontier failures occur mostly because long derivations exhaust the token cap, because specific mathematical topics such as Euclidean geometry are underrepresented, or because uncurated training corpora inject broken statements and flawed proofs that degrade generalization.
+
+To address these failure modes, we built a modular curation pipeline combining deterministic syntax and symbol-consistency checks, learned linear probes over single-prefill internal representations of a small language model, idea-level diversity clustering, targeted geometry distillation, and embedding-based contamination removal. We then fine-tuned the model with Halo using full attention and routed-expert low-rank adapters.
+
+> **Bottom-Line Verdict:** One epoch of full-adapter Halo fine-tuning on our curated corpus—the **Full-Adapter Epoch-1 Model**—delivers consistent gains over the Base Model across unseen post-cutoff Olympiad proofs, full-benchmark short-answer problems, and full-benchmark proof grading while preserving finished-proof precision. Training a second epoch on a re-adjudicated subset pushes short-answer accuracy slightly higher but forfeits post-cutoff proof gains, and restricting adapters to attention layers underperforms full expert adaptation. We therefore select the Full-Adapter Epoch-1 Model as our final competition submission.
+
+---
+
+## 2. Model Variants and Experimental Setup
+
+To keep the narrative readable, we assign every model variant a fixed conceptual name and isolate all exact file paths, commits, and hyperparameters in the Reproducibility Ledger at the end.
+
+- **Base Model:** unmodified `thinkingmachines/Inkling-2-Mini`, a sparse mixture-of-experts looped transformer released in November 2026 with a September 2026 knowledge cutoff.
+- **Full-Adapter Epoch-1 Model:** our winning submission, trained with supervised fine-tuning (SFT) in Halo for one epoch using low-rank adapters on both attention projections and all routed experts, merged cleanly on save.
+- **Two-Epoch Re-Adjudicated Variant:** a controlled ablation trained for two epochs on a smaller informal-math (non-Lean) subset after an additional two-pass mathematical adjudication audit.
+- **Attention-Only Variant:** an ablation applying adapters only to attention layers while leaving routed experts frozen.
+
+| Component | Fixed Setting |
+| :--- | :--- |
+| Training framework | White Circle Halo on four NVIDIA B200 GPUs with Fully Sharded Data Parallel v2 (FSDP2) and grouped general matrix multiplication (GEMM) |
+| Sequence packing | Best-fit-decreasing packing at 64k context; completion-only loss on the final assistant turn |
+| Adapter placement | Rank $r=16$, scaling $\alpha=32$, zero dropout on attention projections and all 128 routed experts |
+| Optimization | Fused AdamW, cosine decay from `5e-5`, 9% linear warmup, ~1.05M tokens per step |
+| Serving and decoding | Official Inkling vLLM container on NVIDIA B200; 4-bit NVFP4 and 8-bit MXFP8 experts with 7-token speculative decoding, temperature `1.0`, nucleus sampling top-$p$ `0.95`, 64k token cap |
+| Evaluation suites | Full International Mathematical Olympiad (IMO) AnswerBench v2 (`n = 400`), full IMO-GradingBench (`n = 1,000`), full IMO-ProofBench v2 (`n = 60`) plus four-seed stratified ProofBench (`n = 20`), and our newly assembled 2026 Post-Cutoff Olympiad Suite (`n = 80`, four seeds) |
+
+Evaluating on public benchmarks alone cannot rule out pre-training or fine-tuning contamination. We therefore constructed a contamination-free **2026 Post-Cutoff Olympiad Suite** strictly from contests released after the base model's September 26, 2026 cutoff: Baltic Way, Tournament of Towns, the United States Ersatz Math Olympiad (USEMO), China Mathematical Olympiad (China MO), Putnam, and Simon Marais. After deduplicating junior and senior overlaps and removing two malformed problems, 80 problems remained, of which 69 are strictly on-target Olympiad or Olympiad-style problems. For each problem we authored concise seven-point grading guidelines matching the IMO-ProofBench rubric and graded four independent samples per model with a frontier judge model.
+
+---
+
+## 3. Data Curation and Linear-Probe Filtering
+
+Public mathematics corpora fail in two distinct ways. Structural defects such as missing diagrams, broken LaTeX, multiple-choice remnants, and undefined answer variables are easy to detect once enumerated. Semantic defects—mathematically false problem statements, missing hypotheses, wrong ground-truth answers, and fluent proofs that hide a fatal logical gap—bypass naive heuristics and actively poison reasoning fine-tuning. Every filter below was evaluated on a frozen, manually verified 100-sample gold benchmark balanced between valid problems and defects, including adversarial hard-positive traps.
+
+### 3.1 Deterministic Screening and Internal-Representation Linear Probes
+
+Running a frontier generative judge across tens of thousands of raw math prompts and candidate proofs is slow and expensive, while naive heuristics silently discard valid Olympiad problems. We therefore engineered a three-stage text-cleaning cascade: two zero-cost local gates discard nearly all structural and subtle semantic defects before a generative judge ever sees a survivor. Every learned stage was trained on strictly hash-disjoint splits with zero lexical or ten-gram overlap against the locked 100-sample evaluation sets.
+
+![Architecture of the dirty-data filtering pipeline and single-prefill linear probe](figures/fig_pipeline_probes.png)
+
+1. **Rule and Symbol-Consistency Screen:** detects missing diagrams and external figure links while preserving benign combinatorics and geometry terms such as grids, graphs, and tables. It also strips multiple-choice remnants, exam headers, unbalanced LaTeX, non-English leaks, and null answers. Its most effective check is an undefined-variable abstract syntax tree (AST) diff that extracts free mathematical symbols from the expected answer and verifies they appear in the problem statement, while exempting LaTeX commands, bound summation or integral dummies, standard constants, and left-hand-side function notation. On the frozen benchmark it achieves 100% valid-prompt recall and 98% dirty-prompt rejection at zero cost.
+2. **Dual-View Embedding Probe and Fast-Judge Cascade:** to catch subtle defects that contain no obvious keywords, we concatenate $L_2$-normalized plain and instruction-prefixed embeddings from an 8B embedding model into an $L_2$-regularized logistic classifier. We fit Platt calibration on out-of-fold (OOF) logits and choose the operating cutoff via a conformal quantile on held-out valid calibration rows so good problems are preserved. The embedding probe alone reaches `0.914` area under the ROC curve (AUROC) with 100% valid recall and 46% dirty rejection; routing only survivors to a strict fast-judge rubric reaches 98% precision, 98% valid recall, and 98% dirty rejection.
+3. **Single-Prefill Internal-Representation Linear Probes:** dense embeddings compress a long proof or subtle prompt into a single static vector and miss multi-step logical contradictions. Rather than paying for autoregressive judge completions, we run a single forward prefill over tokens $t_1,\dots,t_T$ through a locally hosted 4-bit 32-layer 9B hybrid language model with zero tokens decoded, sustaining `4.8` prompts per second and `1.1` full proofs per second in `6 GB` of memory. We tap hidden states $\mathbf{h}^{(\ell)} \in \mathbb{R}^{4096}$ across six depths $\ell \in \{8, 16, 21, 24, 29, 32\}$ spanning 25% to 100% of the network under both mean pooling and last-token pooling, then train grouped five-fold $L_2$-regularized logistic probes with raw logit $s = \mathbf{w}^\top \mathbf{h}^{(\ell)} + b$ and OOF Platt-calibrated probability $\hat{p} = \sigma(a s + c)$, where $\sigma$ is the logistic sigmoid and $a, c \in \mathbb{R}$. We discard items with $\hat{p} < \tau_{95}$, where the conformal threshold $\tau_{95}$ is set to the lower 5% quantile of held-out valid calibration scores to target 95% valid recall.
+
+Probing across depth reveals a clear mechanistic separation. Shallow layers capture surface texture where mean pooling edges out the final token, whereas from two-thirds depth onward the final token integrates global semantic coherence across the entire prompt or proof and beats mean pooling by `3.5` to `5.1` AUROC points. At Layer 24 (75% depth), the linear probe reaches `0.956` AUROC on subtle dirty prompts—rejecting 70% of dirty items at 98% valid recall, a 24-point jump over dense embeddings, including 100% of garbled optical character recognition (OCR) items. On Olympiad solution correctness, the same depth reaches `0.913` AUROC, beating dense embeddings by `8.3` points and the 9B model's own zero-shot Yes/No logit by `4.7` points. Most usefully for curation, it catches 80% of subtle-flaw traps where a flawed proof still lands on the right final answer and `85.2%` of late proof errors compared to `44.4%` for embeddings.
+
+![Frozen-benchmark performance of the filtering stack](figures/fig1_linear_probes.png)
+
+### 3.2 Diversity Clustering, Geometry Distillation, and Contamination Hygiene
+
+To prevent near-duplicate problems from dominating training updates, we tagged candidate problems by core solution idea, clustered them semantically, and retained the hardest non-trivial representative from each cluster. We removed easy problems that the base model already solved reliably so training compute stayed concentrated on frontier reasoning.
+
+Baseline diagnostics showed Euclidean geometry as the weakest proof category. We ran a targeted geometry distillation pipeline that shortlisted Olympiad geometry proofs, pre-filtered trivial items, generated reasoning traces with strong frontier teachers, and verified candidates through multi-pass review. Finally, we ran both n-gram overlap and dense embedding cosine-similarity checks against all IMO-Bench tracks and our held-out validation split, manually inspecting every candidate pair and purging all overlaps prior to training.
+
+### 3.3 Two-Pass Mathematical Adjudication
+
+To understand what subtle errors survive automated verification, we audited all 2,079 non-Lean traces from the training pool in two passes: a batched screening pass followed by single-trace independent mathematical verification on every flagged item. Single-trace adjudication confirmed 242 genuine defects while rescuing 90 false positives from over-strict screening. Nearly 60% of confirmed defects were broken or incomplete problem statements rather than teacher mistakes; grading traces were already 99% clean. Dropping broken statements and resampling 93 valid problems produced the 1,925-trace subset used for our two-epoch ablation.
+
+![Two-pass mathematical adjudication of the non-Lean training pool](figures/fig2_curation_adjudication.png)
+
+---
+
+## 4. Results and Controlled Ablations
+
+### 4.1 Generalization on Post-Cutoff 2026 Olympiads
+
+The cleanest test of genuine mathematical improvement is performance on unseen contests held after the base model's knowledge cutoff. On the 57 pure Olympiad post-cutoff problems, the Full-Adapter Epoch-1 Model lifts perfect proof rate `P(7/7)`—the fraction of sampled attempts scoring 7 out of 7—by 5.2 percentage points and four-seed `Pass@4`—the fraction of problems with at least one 7/7 attempt across four seeds—by 5.2 percentage points over the Base Model. Across all 69 on-target problems, Pass@4 rises from 69.6% to 75.4%, solving four additional unseen Olympiad problems. Gains are largest on the hardest proof papers: Tournament of Towns improves by 8.7 percentage points and USEMO by 8.3 percentage points, while Baltic Way and Putnam Olympiad-style problems also rise and China MO holds steady.
+
+| Benchmark and Metric | Base Model | Full-Adapter Epoch-1 | Two-Epoch Variant |
+| :--- | :---: | :---: | :---: |
+| Post-Cutoff Olympiad Proofs (`n = 57`, 4 seeds), `P(7/7)` | `54.4%` | **`59.6%`** | `53.9%` |
+| Post-Cutoff Olympiad Proofs (`n = 57`, 4 seeds), `Pass@4` | `66.7%` | **`71.9%`** | `68.4%` |
+| Post-Cutoff All Contests (`n = 80`, 4 seeds), `P(7/7)` | `60.0%` | **`63.4%`** | `57.5%` |
+| Post-Cutoff All Contests (`n = 80`, 4 seeds), `Pass@4` | `72.5%` | **`77.5%`** | `73.8%` |
+| Full IMO-AnswerBench v2 (`n = 400`, 1 seed), `Pass@1` | `77.25%` | `80.00%` | **`81.50%`** |
+| Full IMO-GradingBench (`n = 1,000`, 4–5 seeds), `Acc` | `60.46%` | **`64.67%`** | `63.98%` |
+| Full IMO-ProofBench v2 (`n = 60`, 1 seed), Perfect `7/7` | **`35`** | `34` | `31` |
+| Full IMO-ProofBench v2 (`n = 60`, 1 seed), Mean of 7 | **`4.08`** | `4.07` | `3.77` |
+
+![Four-seed performance on the 2026 Post-Cutoff Olympiad Suite](figures/fig3_postcutoff_olympiad.png)
+
+### 4.2 Full IMO-Bench Tracks and Failure Decomposition
+
+Across the full public IMO-Bench suites, the Full-Adapter Epoch-1 Model improves short-answer accuracy by 2.75 percentage points on all 400 AnswerBench problems while trimming mean generation length by roughly 6,200 tokens, and raises grading accuracy by 4.21 percentage points across all 1,000 GradingBench items. On the single-seed 60-problem ProofBench run, overall perfect counts match the base model closely while hard-tier truncation drops from 100% to 80%. On our four-seed stratified ProofBench evaluation, the solved set expands from 11 of 20 to 14 of 20 problems, the Best-of-4 mean—the average of each problem's highest score across four seeds—rises from 3.85 to 4.90 out of 7, and Geometry rises from 2.80 to 3.50 out of 7. Whenever either model finishes before the 64k token cap, precision exceeds 95%; almost every remaining proof miss is a budget truncation rather than an invalid proof.
+
+![IMO-Bench failure decomposition and track gains](figures/fig4_truncation_vs_precision.png)
+
+### 4.3 Validation Dynamics and Controlled Ablations
+
+Held-out validation bits-per-byte (BPB) declined smoothly across all three informal math tracks without any late-stage bounce. Two controlled ablations explain our final checkpoint choice:
+
+- **One epoch versus two epochs:** Although held-out validation loss continued to edge down after Epoch 1 and the Two-Epoch Variant gained an additional 1.5 percentage points on short-answer problems, its post-cutoff proof rate fell below even the Base Model. Stopping at Epoch 1 captures the broad reasoning gain before style and length specialization set in.
+- **Full adapters versus attention-only adapters:** Adapting only attention projections degraded both validation trajectories and downstream accuracy relative to adapting attention together with all routed experts.
+
+![Held-out validation bits-per-byte across informal math tracks](figures/fig5_val_bpb_curves.png)
+
+---
+
+## 5. Diagnostics, Limitations, and Competition Disclosures
+
+**Scientific limitations.** The dominant ceiling on Olympiad proof writing remains reasoning-budget exhaustion at 64k tokens: because finished proofs already score above 95% precision, further gains will likely require explicit length-control or budget-aware reasoning rather than additional supervised trace volume. Likewise, our ablations confirm that over-training on curated SFT traces can trade away exploratory proof diversity even while short-answer accuracy continues to climb. We also explored formal Lean 4 training and offline Clipped Importance Sampling Policy Optimization (CISPO) reinforcement learning during development; neither improved informal Olympiad proof writing or grading over clean one-epoch SFT, so we excluded both from the submitted model.
+
+**Engineering constraints.** The official Inkling vLLM serving stack requires 4-bit NVFP4 and 8-bit MXFP8 expert weights and rejects unquantized BF16 experts. Requantizing merged BF16 expert weights after training introduces quantization error that attenuates part of the expert adapter update. We tested a calibrated-rounding requantization pass designed to preserve the adapter's linear action, but early stratified evaluations underperformed standard NVFP4 conversion, so we retained standard NVFP4 serving across all reported comparisons.
+
+**Third-party materials.** This submission builds on `thinkingmachines/Inkling-2-Mini` under Apache-2.0 and the competition branch of White Circle `Halo`. Source corpora and benchmarks include IMO-Bench, ProcessBench, DeepMath-103K, Nemotron-Math, Nemotron-Proofs, OlympiadBench, Iranian National Olympiad in Informatics (INOI) archives, and public 2026 post-cutoff contest papers from Baltic Way, Tournament of Towns, USEMO, China MO, Putnam, and Simon Marais. Synthetic distillation, embedding, filtering, and judging used DeepSeek-V4-Pro, DeepSeek-V4.1-Flash, Inkling-2-Small, Kimi-K3.1-Pro, Qwen3-Embedding-8B, Qwen3.5-9B-4bit, Gemini 3.1 Pro, Gemini 4 Hydrogen High, and Gemini 4 Neon High.
+
+### Platforms Used
+
+| Platform | Role and Approximate Usage |
+| :--- | :--- |
+| **Modal** | All GPU training (four NVIDIA B200 GPUs per Halo SFT run, roughly 2–2.5 hours per run) and all NVFP4 vLLM evaluations (one to two NVIDIA B200 GPUs). |
+| **Token Factory by Nebius** | Dense embeddings via Qwen3-Embedding-8B for dual-view linear probing, idea clustering, and contamination audits, plus fast-judge screening. |
+| **OpenRouter** | Multi-teacher Olympiad proof and short-answer distillation and selective resampling (DeepSeek-V4-Pro, Kimi-K3.1-Pro, DeepSeek-V4.1-Flash). |
+| **Firecrawl** | Web extraction for competition guidelines and post-cutoff contest discovery. |
+| **HuggingFace** | Public hosting of the fine-tuned checkpoint, full training dataset, evaluation suite, sanitized agent trajectories, and public writeup. |
+| **Google Gemini API** | Automated rubric grading on IMO-ProofBench v2 and the 2026 Post-Cutoff Olympiad Suite. |
+
+---
+
+## Appendix A. Reproducibility Ledger
+
+All scripts, configs, saved probes, and figures live on branch `work` of `hamedmahdavi72/halo`, starting from Halo base commit `d18283633f241412d888c2d9a3c3858698be38bd`.
+
+| Report Name | Exact Artifact / Path / Command |
+| :--- | :--- |
+| Base Model | `thinkingmachines/Inkling-2-Mini` |
+| Full-Adapter Epoch-1 Model | Config: `ft_inkling/configs/inkling2_mini_sft_v3_clean_64k_4xb200.yaml`; checkpoint at step 54 (Epoch 1, seed 42); dataset: `sft_raw_messages_v3_clean_2966.jsonl` |
+| Two-Epoch Variant | Config: `ft_inkling/configs/inkling2_mini_sft_v4_nolean_full_64k_4xb200.yaml`; dataset: `sft_v4_nolean_1925.jsonl` |
+| Rule + AST Screen | `ft_inkling/filters/d1_text_hardcoded.py` |
+| Dual-View Embedding Probe | `ft_inkling/filters/d2_prompt_learned.py`; saved probe `ft_inkling/models/filters/d2_embed_probe.pkl` |
+| Single-Prefill Linear Probes | `ft_inkling/filters/d3_qwen9b_probes.py`; saved probes `d3a_qwen9b_probe.pkl` and `d3b_qwen9b_probe.pkl` |
+| Two-Pass Adjudication | `ft_inkling/review/build_sft_review_packets.py`, `run_agy_review.py`, `agy_adjudicate_bad.py` |
+| Halo Training Command | `torchrun --nproc_per_node=4 scripts/training/sft/sft.py ft_inkling/configs/inkling2_mini_sft_v3_clean_64k_4xb200.yaml --report_to=none` |
+| Evaluation Command | `modal run ft_inkling/evals/modal_eval_inkling2_ckpt.py --ckpt <CKPT> --seeds 42,101,102,103 --suites proof,answer,grading --num-workers 2` |
